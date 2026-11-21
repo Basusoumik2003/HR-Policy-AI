@@ -1,30 +1,72 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { Loader } from '../components/common/Loader';
 import { useApp } from '../contexts/AppContext';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { AuthLayout } from '../layouts/AuthLayout';
 import { EmployeeLayout } from '../layouts/EmployeeLayout';
-import { AdminAIConfigurationPage } from '../pages/admin/AIConfiguration';
-import { ApprovalQueuePage } from '../pages/admin/ApprovalQueue';
-import { AdminAuditLogsPage } from '../pages/admin/AuditLogs';
-import { AdminDashboard } from '../pages/admin/Dashboard';
-import { DocumentDetailsPage } from '../pages/admin/DocumentDetails';
-import { AdminDocumentsPage } from '../pages/admin/Documents';
-import { AdminFeedbackPage } from '../pages/admin/Feedback';
-import { AdminQueriesPage } from '../pages/admin/Queries';
-import { AdminRolesPage } from '../pages/admin/Roles';
-import { AdminSettingsPage } from '../pages/admin/Settings';
-import { AdminTicketsPage } from '../pages/admin/Tickets';
-import { UploadDocumentPage } from '../pages/admin/UploadDocument';
-import { AdminUsersPage } from '../pages/admin/Users';
 import { LoginPage } from '../pages/auth/Login';
-import { AIAssistantPage } from '../pages/employee/Assistant';
-import { ChatHistoryPage } from '../pages/employee/ChatHistory';
-import { EmployeeDashboard } from '../pages/employee/Dashboard';
-import { MyTicketsPage } from '../pages/employee/MyTickets';
-import { EmployeeNotificationsPage } from '../pages/employee/Notifications';
-import { EmployeeProfilePage } from '../pages/employee/Profile';
 import { LandingPage } from '../pages/LandingPage';
+
+const AdminAIConfigurationPage = lazy(() =>
+  import('../pages/admin/AIConfiguration').then((m) => ({ default: m.AdminAIConfigurationPage }))
+);
+const ApprovalQueuePage = lazy(() =>
+  import('../pages/admin/ApprovalQueue').then((m) => ({ default: m.ApprovalQueuePage }))
+);
+const AdminAuditLogsPage = lazy(() =>
+  import('../pages/admin/AuditLogs').then((m) => ({ default: m.AdminAuditLogsPage }))
+);
+const AdminDashboard = lazy(() =>
+  import('../pages/admin/Dashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+const DocumentDetailsPage = lazy(() =>
+  import('../pages/admin/DocumentDetails').then((m) => ({ default: m.DocumentDetailsPage }))
+);
+const AdminDocumentsPage = lazy(() =>
+  import('../pages/admin/Documents').then((m) => ({ default: m.AdminDocumentsPage }))
+);
+const AdminFeedbackPage = lazy(() =>
+  import('../pages/admin/Feedback').then((m) => ({ default: m.AdminFeedbackPage }))
+);
+const AdminQueriesPage = lazy(() =>
+  import('../pages/admin/Queries').then((m) => ({ default: m.AdminQueriesPage }))
+);
+const AdminRolesPage = lazy(() =>
+  import('../pages/admin/Roles').then((m) => ({ default: m.AdminRolesPage }))
+);
+const AdminSettingsPage = lazy(() =>
+  import('../pages/admin/Settings').then((m) => ({ default: m.AdminSettingsPage }))
+);
+const AdminTicketsPage = lazy(() =>
+  import('../pages/admin/Tickets').then((m) => ({ default: m.AdminTicketsPage }))
+);
+const UploadDocumentPage = lazy(() =>
+  import('../pages/admin/UploadDocument').then((m) => ({ default: m.UploadDocumentPage }))
+);
+const AdminUsersPage = lazy(() =>
+  import('../pages/admin/Users').then((m) => ({ default: m.AdminUsersPage }))
+);
+const AIAssistantPage = lazy(() =>
+  import('../pages/employee/Assistant').then((m) => ({ default: m.AIAssistantPage }))
+);
+const ChatHistoryPage = lazy(() =>
+  import('../pages/employee/ChatHistory').then((m) => ({ default: m.ChatHistoryPage }))
+);
+const EmployeeDashboard = lazy(() =>
+  import('../pages/employee/Dashboard').then((m) => ({ default: m.EmployeeDashboard }))
+);
+const MyTicketsPage = lazy(() =>
+  import('../pages/employee/MyTickets').then((m) => ({ default: m.MyTicketsPage }))
+);
+const EmployeeNotificationsPage = lazy(() =>
+  import('../pages/employee/Notifications').then((m) => ({
+    default: m.EmployeeNotificationsPage,
+  }))
+);
+const EmployeeProfilePage = lazy(() =>
+  import('../pages/employee/Profile').then((m) => ({ default: m.EmployeeProfilePage }))
+);
 
 const EmployeeRouteGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, currentRole } = useApp();
@@ -42,60 +84,62 @@ const AdminRouteGuard: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
 export const AppRoutes: React.FC = () => {
   return (
-    <Routes>
-      {/* Public Landing Page before Login */}
-      <Route path="/" element={<LandingPage />} />
+    <Suspense fallback={<Loader fullScreen size="lg" label="Loading workspace…" />}>
+      <Routes>
+        {/* Public Landing Page before Login */}
+        <Route path="/" element={<LandingPage />} />
 
-      {/* Auth Route */}
-      <Route element={<AuthLayout />}>
-        <Route path="/login" element={<LoginPage />} />
-      </Route>
+        {/* Auth Route */}
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+        </Route>
 
-      {/* Employee Portal Routes */}
-      <Route
-        path="/employee"
-        element={
-          <EmployeeRouteGuard>
-            <EmployeeLayout />
-          </EmployeeRouteGuard>
-        }
-      >
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<EmployeeDashboard />} />
-        <Route path="assistant" element={<AIAssistantPage />} />
-        <Route path="history" element={<ChatHistoryPage />} />
-        <Route path="tickets" element={<MyTicketsPage />} />
-        <Route path="notifications" element={<EmployeeNotificationsPage />} />
-        <Route path="profile" element={<EmployeeProfilePage />} />
-      </Route>
+        {/* Employee Portal Routes */}
+        <Route
+          path="/employee"
+          element={
+            <EmployeeRouteGuard>
+              <EmployeeLayout />
+            </EmployeeRouteGuard>
+          }
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<EmployeeDashboard />} />
+          <Route path="assistant" element={<AIAssistantPage />} />
+          <Route path="history" element={<ChatHistoryPage />} />
+          <Route path="tickets" element={<MyTicketsPage />} />
+          <Route path="notifications" element={<EmployeeNotificationsPage />} />
+          <Route path="profile" element={<EmployeeProfilePage />} />
+        </Route>
 
-      {/* HR Admin & Super Admin Portal Routes */}
-      <Route
-        path="/admin"
-        element={
-          <AdminRouteGuard>
-            <AdminLayout />
-          </AdminRouteGuard>
-        }
-      >
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<AdminDashboard />} />
-        <Route path="documents" element={<AdminDocumentsPage />} />
-        <Route path="documents/upload" element={<UploadDocumentPage />} />
-        <Route path="documents/:id" element={<DocumentDetailsPage />} />
-        <Route path="approvals" element={<ApprovalQueuePage />} />
-        <Route path="queries" element={<AdminQueriesPage />} />
-        <Route path="tickets" element={<AdminTicketsPage />} />
-        <Route path="feedback" element={<AdminFeedbackPage />} />
-        <Route path="users" element={<AdminUsersPage />} />
-        <Route path="roles" element={<AdminRolesPage />} />
-        <Route path="audit-logs" element={<AdminAuditLogsPage />} />
-        <Route path="ai-config" element={<AdminAIConfigurationPage />} />
-        <Route path="settings" element={<AdminSettingsPage />} />
-      </Route>
+        {/* HR Admin & Super Admin Portal Routes */}
+        <Route
+          path="/admin"
+          element={
+            <AdminRouteGuard>
+              <AdminLayout />
+            </AdminRouteGuard>
+          }
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="documents" element={<AdminDocumentsPage />} />
+          <Route path="documents/upload" element={<UploadDocumentPage />} />
+          <Route path="documents/:id" element={<DocumentDetailsPage />} />
+          <Route path="approvals" element={<ApprovalQueuePage />} />
+          <Route path="queries" element={<AdminQueriesPage />} />
+          <Route path="tickets" element={<AdminTicketsPage />} />
+          <Route path="feedback" element={<AdminFeedbackPage />} />
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="roles" element={<AdminRolesPage />} />
+          <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+          <Route path="ai-config" element={<AdminAIConfigurationPage />} />
+          <Route path="settings" element={<AdminSettingsPage />} />
+        </Route>
 
-      {/* Catch-all */}
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        {/* Catch-all */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 };

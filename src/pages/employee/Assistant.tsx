@@ -13,6 +13,7 @@ import { ChatMessage } from '../../components/chat/ChatMessage';
 import { ConfirmationDialog } from '../../components/common/ConfirmationDialog';
 import { FormDialog } from '../../components/common/FormDialog';
 import { LanguageSwitcher } from '../../components/common/LanguageSwitcher';
+import { Loader } from '../../components/common/Loader';
 import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { DocumentPreview } from '../../components/documents/DocumentPreview';
 import { useApp } from '../../contexts/AppContext';
@@ -431,9 +432,12 @@ export const AIAssistantPage: React.FC = () => {
                 {isTyping && (
                   <div className="space-y-2">
                     <LoadingSkeleton variant="chat" />
-                    <p className="text-[12px] text-[#08482D] font-medium pl-11">
-                      Searching approved policy documents in {language}…
-                    </p>
+                    <div className="pl-11">
+                      <Loader
+                        size="sm"
+                        label={`Searching approved policy documents in ${language}…`}
+                      />
+                    </div>
                   </div>
                 )}
               </>

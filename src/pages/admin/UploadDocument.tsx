@@ -8,6 +8,7 @@ import { ArrowRight, CheckCircle2, Lock, ShieldCheck } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
+import { Loader } from '../../components/common/Loader';
 import { PageHeader } from '../../components/common/PageHeader';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { FileUploader, SelectedUploadFile } from '../../components/documents/FileUploader';
@@ -358,8 +359,13 @@ export const UploadDocumentPage: React.FC = () => {
 
           {uploadProgress > 0 && (
             <div className="pt-1">
-              <div className="flex justify-between text-[12px] font-medium text-[#08482D] mb-1 tabular-nums">
-                <span>{isSimulating ? 'Running simulated ingestion pipeline…' : 'Pipeline finished'}</span>
+              <div className="flex items-center justify-between text-[12px] font-medium text-[#08482D] mb-1 tabular-nums">
+                <span className="inline-flex items-center gap-2">
+                  {isSimulating && <Loader size="sm" />}
+                  <span>
+                    {isSimulating ? 'Running simulated ingestion pipeline…' : 'Pipeline finished'}
+                  </span>
+                </span>
                 <span>{uploadProgress}%</span>
               </div>
               <LinearProgress
