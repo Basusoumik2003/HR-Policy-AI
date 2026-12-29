@@ -20,7 +20,7 @@ export const AuthLayout: React.FC = () => {
               <span>Back to Home</span>
             </Link>
             <span className="inline-flex items-center text-xs font-medium text-[#08482D] bg-[#DAE7C7] px-3 py-1 rounded-full whitespace-nowrap">
-              Frontend Interactive Demo
+              Google Sign-In Enabled
             </span>
           </div>
         </div>

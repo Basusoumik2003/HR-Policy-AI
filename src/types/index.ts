@@ -9,6 +9,7 @@ export interface UserProfile {
   employeeId: string;
   name: string;
   email: string;
+  photoURL?: string;
   department: string;
   designation: string;
   reportingManager: string;

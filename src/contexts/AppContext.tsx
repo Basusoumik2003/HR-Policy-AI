@@ -1,13 +1,24 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { analyticsService } from '../services/analytics.service';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import { auth, googleAuthProvider } from '../lib/firebase';
+import { INITIAL_AI_CONFIG } from '../mocks/admin.mock';
+import { INITIAL_ROLE_PERMISSIONS } from '../mocks/users.mock';
 import { approvalService } from '../services/approval.service';
-import { authService } from '../services/auth.service';
-import { chatService } from '../services/chat.service';
-import { documentService } from '../services/document.service';
-import { employeeService } from '../services/employee.service';
-import { clearAppStorage } from '../services/storage';
-import { ticketService } from '../services/ticket.service';
-import { userService } from '../services/user.service';
+import {
+  checkIsAdminUser,
+  firestoreService,
+  seedInitialWorkspaceIfEmpty,
+  subscribeAuditLogs,
+  subscribeConversations,
+  subscribeDocuments,
+  subscribeFeedback,
+  subscribeNotifications,
+  subscribeQueries,
+  subscribeTickets,
+  subscribeUsers,
+  subscribeWorkspaceSettings,
+  syncAuthenticatedUserProfile,
+} from '../services/firestore.service';
 import {
   AIConfigurationSettings,
   AppNotification,
@@ -28,15 +39,37 @@ import {
 } from '../types';
 import { formatRoleLabel } from '../utils/formatters';
 
+const DEFAULT_GUEST_PROFILE: UserProfile = {
+  id: 'guest',
+  employeeId: 'EMP-000',
+  name: 'Guest User',
+  email: '',
+  department: 'Workspace',
+  designation: 'Employee',
+  reportingManager: 'People Operations',
+  joiningDate: new Date().toISOString().slice(0, 10),
+  role: 'employee',
+  status: 'Active',
+  preferredLanguage: 'English',
+  phoneExtension: '',
+  workLocation: 'Remote',
+  emailNotifications: true,
+  policyDigest: true,
+  avatarColor: '#08482D',
+};
+
 interface AppContextValue {
+  authReady: boolean;
+  firebaseUser: User | null;
   isAuthenticated: boolean;
+  isAdminAccount: boolean;
   currentRole: UserRole;
   currentUser: UserProfile;
   language: SupportedLanguage;
   setLanguage: (lang: SupportedLanguage) => void;
   switchRole: (role: UserRole) => void;
-  login: (email: string, role: UserRole) => void;
-  logout: () => void;
+  signInWithGoogle: () => Promise<UserRole | null>;
+  logout: () => Promise<void>;
   updateEmployeePreferences: (prefs: {
     preferredLanguage?: SupportedLanguage;
     phoneExtension?: string;
@@ -116,53 +149,34 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentRole, setCurrentRole] = useState<UserRole>(() => authService.getCurrentRole());
-  const [profileOverrides, setProfileOverrides] = useState<Partial<UserProfile>>(() =>
-    employeeService.getProfileOverrides()
-  );
+  const [authReady, setAuthReady] = useState(false);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [isAdminAccount, setIsAdminAccount] = useState(false);
+  const [currentUser, setCurrentUser] = useState<UserProfile>(DEFAULT_GUEST_PROFILE);
+  const [currentRole, setCurrentRole] = useState<UserRole>('employee');
+  const [language, setLanguageState] = useState<SupportedLanguage>('English');
 
-  const [documents, setDocuments] = useState<HRDocument[]>(() => documentService.getDocuments());
-  const [conversations, setConversations] = useState<ChatConversation[]>(() =>
-    chatService.getConversations()
+  const [documents, setDocuments] = useState<HRDocument[]>([]);
+  const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [tickets, setTickets] = useState<HRTicket[]>([]);
+  const [queries, setQueries] = useState<EmployeeQueryLog[]>([]);
+  const [feedbackList, setFeedbackList] = useState<FeedbackEscalation[]>([]);
+  const [users, setUsers] = useState<UserProfile[]>([]);
+  const [rolePermissions, setRolePermissions] = useState<RolePermissionsMatrix>(
+    INITIAL_ROLE_PERMISSIONS
   );
-  const [tickets, setTickets] = useState<HRTicket[]>(() => ticketService.getTickets());
-  const [queries, setQueries] = useState<EmployeeQueryLog[]>(() => analyticsService.getQueries());
-  const [feedbackList, setFeedbackList] = useState<FeedbackEscalation[]>(() =>
-    analyticsService.getFeedback()
-  );
-  const [users, setUsers] = useState<UserProfile[]>(() => userService.getUsers());
-  const [rolePermissions, setRolePermissions] = useState<RolePermissionsMatrix>(() =>
-    userService.getRolePermissions()
-  );
-  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(() =>
-    analyticsService.getAuditLogs()
-  );
-  const [notifications, setNotifications] = useState<AppNotification[]>(() =>
-    employeeService.getNotifications()
-  );
-  const [aiConfig, setAIConfig] = useState<AIConfigurationSettings>(() =>
-    analyticsService.getAIConfig()
-  );
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [aiConfig, setAIConfig] = useState<AIConfigurationSettings>(INITIAL_AI_CONFIG);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-  const currentUser = useMemo<UserProfile>(() => {
-    const base = authService.getUserForRole(currentRole);
-    if (currentRole === 'employee') {
-      return { ...base, ...profileOverrides };
-    }
-    return base;
-  }, [currentRole, profileOverrides]);
-
-  const [language, setLanguageState] = useState<SupportedLanguage>(
-    () => (profileOverrides.preferredLanguage as SupportedLanguage) || 'English'
-  );
+  const isAuthenticated = Boolean(firebaseUser);
 
   const pushToast = useCallback(
     (message: string, severity: ToastItem['severity'] = 'success') => {
       const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       setToasts((prev) => [...prev, { id, message, severity }]);
-      setTimeout(() => {
+      window.setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
       }, 3600);
     },
@@ -173,81 +187,230 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  const reportWriteError = useCallback(
+    (error: unknown, fallbackMessage: string) => {
+      console.error(fallbackMessage, error);
+      const raw = error instanceof Error ? error.message : String(error);
+      if (raw.includes('Quota exceeded')) {
+        pushToast('Daily Firestore quota exceeded. Quota resets tomorrow.', 'error');
+      } else if (raw.includes('Missing or insufficient permissions')) {
+        pushToast('You do not have permission for this action.', 'error');
+      } else {
+        pushToast(fallbackMessage, 'error');
+      }
+    },
+    [pushToast]
+  );
+
+  /* ---------------- FIREBASE AUTH & SUBSCRIPTIONS ---------------- */
+  useEffect(() => {
+    let active = true;
+    const unsubscribes: (() => void)[] = [];
+
+    const clearSubscriptions = () => {
+      while (unsubscribes.length) {
+        const unsub = unsubscribes.pop();
+        try {
+          unsub?.();
+        } catch {
+          // ignore cleanup error
+        }
+      }
+    };
+
+    const unsubAuth = onAuthStateChanged(auth, async (user) => {
+      clearSubscriptions();
+
+      if (!user) {
+        if (!active) return;
+        setFirebaseUser(null);
+        setIsAdminAccount(false);
+        setCurrentUser(DEFAULT_GUEST_PROFILE);
+        setCurrentRole('employee');
+        setDocuments([]);
+        setConversations([]);
+        setTickets([]);
+        setQueries([]);
+        setFeedbackList([]);
+        setUsers([]);
+        setAuditLogs([]);
+        setNotifications([]);
+        setAuthReady(true);
+        return;
+      }
+
+      try {
+        const [profile, adminFlag] = await Promise.all([
+          syncAuthenticatedUserProfile(user),
+          checkIsAdminUser(user),
+        ]);
+
+        if (!active) return;
+
+        setFirebaseUser(user);
+        setIsAdminAccount(adminFlag);
+        setCurrentUser(profile);
+        setCurrentRole(adminFlag ? profile.role : 'employee');
+        setLanguageState(profile.preferredLanguage || 'English');
+
+        if (adminFlag) {
+          void seedInitialWorkspaceIfEmpty(user, true);
+        }
+
+        // Attach real-time Firestore listeners only after auth is ready & verified
+        unsubscribes.push(
+          subscribeDocuments(adminFlag, setDocuments),
+          subscribeConversations(user.uid, adminFlag, setConversations),
+          subscribeTickets(user.uid, adminFlag, setTickets),
+          subscribeQueries(user.uid, adminFlag, setQueries),
+          subscribeFeedback(user.uid, adminFlag, setFeedbackList),
+          subscribeNotifications(user.uid, adminFlag, setNotifications)
+        );
+
+        if (adminFlag) {
+          unsubscribes.push(
+            subscribeUsers(true, setUsers),
+            subscribeAuditLogs(true, setAuditLogs),
+            subscribeWorkspaceSettings(true, setAIConfig, setRolePermissions)
+          );
+        } else {
+          setUsers([profile]);
+          setAuditLogs([]);
+        }
+
+        setAuthReady(true);
+      } catch (error) {
+        console.error('Failed to initialize authenticated session:', error);
+        if (active) {
+          setFirebaseUser(user);
+          setAuthReady(true);
+        }
+      }
+    });
+
+    return () => {
+      active = false;
+      clearSubscriptions();
+      unsubAuth();
+    };
+  }, []);
+
   const addAuditLog = useCallback(
     (entry: Omit<AuditLogEntry, 'id' | 'timestamp' | 'ipAddress'>) => {
+      if (!firebaseUser) return;
       const nextEntry: AuditLogEntry = {
         ...entry,
-        id: `aud-${Date.now()}`,
+        id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         timestamp: new Date().toISOString(),
-        ipAddress: '10.24.18.42',
+        ipAddress: 'Web Client',
       };
-      setAuditLogs((prev) => {
-        const updated = [nextEntry, ...prev];
-        analyticsService.saveAuditLogs(updated);
-        return updated;
+      void firestoreService.createAuditLog(nextEntry, firebaseUser.uid).catch((err) => {
+        console.error('Audit log write failed:', err);
       });
     },
-    []
+    [firebaseUser]
   );
 
   const pushNotification = useCallback(
-    (notif: Omit<AppNotification, 'id' | 'timestamp' | 'read'>) => {
+    (notif: Omit<AppNotification, 'id' | 'timestamp' | 'read'>, recipientUidOverride?: string) => {
+      if (!firebaseUser) return;
       const item: AppNotification = {
         ...notif,
-        id: `not-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        id: `not-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         timestamp: new Date().toISOString(),
         read: false,
       };
-      setNotifications((prev) => {
-        const updated = [item, ...prev];
-        employeeService.saveNotifications(updated);
-        return updated;
+      const recipientUid =
+        recipientUidOverride ||
+        (notif.recipientScope === 'admin' ? 'admin' : firebaseUser.uid);
+      void firestoreService.createNotification(item, recipientUid).catch((err) => {
+        console.error('Notification write failed:', err);
       });
     },
-    []
+    [firebaseUser]
+  );
+
+  const signInWithGoogle = useCallback(async (): Promise<UserRole | null> => {
+    try {
+      const result = await signInWithPopup(auth, googleAuthProvider);
+      const user = result.user;
+      const [profile, adminFlag] = await Promise.all([
+        syncAuthenticatedUserProfile(user),
+        checkIsAdminUser(user),
+      ]);
+      const resolvedRole: UserRole = adminFlag ? profile.role : 'employee';
+
+      setFirebaseUser(user);
+      setIsAdminAccount(adminFlag);
+      setCurrentUser(profile);
+      setCurrentRole(resolvedRole);
+      setLanguageState(profile.preferredLanguage || 'English');
+
+      void firestoreService
+        .createAuditLog(
+          {
+            id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            user: profile.name,
+            role: formatRoleLabel(resolvedRole),
+            action: 'Google Sign-In',
+            module: 'Auth',
+            description: `Signed in via Google Authentication as ${profile.email}`,
+            timestamp: new Date().toISOString(),
+            ipAddress: 'Web Client',
+            result: 'Success',
+          },
+          user.uid
+        )
+        .catch(() => {});
+
+      pushToast(`Welcome, ${profile.name}`, 'success');
+      return resolvedRole;
+    } catch (error: unknown) {
+      const code = (error as { code?: string })?.code;
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        pushToast('Sign-in was cancelled.', 'info');
+      } else if (code === 'auth/popup-blocked') {
+        pushToast('Please allow pop-ups in your browser to sign in with Google.', 'warning');
+      } else {
+        reportWriteError(error, 'Google Sign-In failed. Please try again.');
+      }
+      return null;
+    }
+  }, [pushToast, reportWriteError]);
+
+  const logout = useCallback(async () => {
+    try {
+      await signOut(auth);
+      pushToast('Signed out securely', 'info');
+    } catch (error) {
+      reportWriteError(error, 'Failed to sign out');
+    }
+  }, [pushToast, reportWriteError]);
+
+  const switchRole = useCallback(
+    (role: UserRole) => {
+      if (!isAdminAccount && role !== 'employee') {
+        pushToast('Admin portal access requires an authorized HR Admin account.', 'warning');
+        return;
+      }
+      setCurrentRole(role);
+      pushToast(`Switched workspace view to ${formatRoleLabel(role)}`, 'info');
+    },
+    [isAdminAccount, pushToast]
   );
 
   const setLanguage = useCallback(
     (lang: SupportedLanguage) => {
       setLanguageState(lang);
-      const updated = employeeService.saveProfileOverrides({ preferredLanguage: lang });
-      setProfileOverrides(updated);
+      setCurrentUser((prev) => ({ ...prev, preferredLanguage: lang }));
+      if (firebaseUser) {
+        void firestoreService
+          .updateOwnPreferences(firebaseUser.uid, { preferredLanguage: lang })
+          .catch((err) => reportWriteError(err, 'Could not save language preference'));
+      }
     },
-    []
+    [firebaseUser, reportWriteError]
   );
-
-  const switchRole = useCallback(
-    (role: UserRole) => {
-      authService.setCurrentRole(role);
-      setCurrentRole(role);
-      setIsAuthenticated(true);
-      pushToast(`Switched demo view to ${formatRoleLabel(role)}`, 'info');
-    },
-    [pushToast]
-  );
-
-  const login = useCallback(
-    (email: string, role: UserRole) => {
-      authService.loginMock(email, role);
-      setCurrentRole(role);
-      setIsAuthenticated(true);
-      addAuditLog({
-        user: authService.getUserForRole(role).name,
-        role: formatRoleLabel(role),
-        action: 'Signed In',
-        module: 'Auth',
-        description: `Demo session started as ${formatRoleLabel(role)}`,
-        result: 'Success',
-      });
-      pushToast(`Welcome back, ${authService.getUserForRole(role).name}`, 'success');
-    },
-    [addAuditLog, pushToast]
-  );
-
-  const logout = useCallback(() => {
-    setIsAuthenticated(false);
-    pushToast('Signed out of current demo session', 'info');
-  }, [pushToast]);
 
   const updateEmployeePreferences = useCallback(
     (prefs: {
@@ -256,281 +419,279 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       emailNotifications?: boolean;
       policyDigest?: boolean;
     }) => {
-      const updated = employeeService.saveProfileOverrides(prefs);
-      setProfileOverrides(updated);
+      if (!firebaseUser) return;
+      setCurrentUser((prev) => ({ ...prev, ...prefs }));
       if (prefs.preferredLanguage) {
         setLanguageState(prefs.preferredLanguage);
       }
-      pushToast('Profile preferences updated', 'success');
+      void firestoreService
+        .updateOwnPreferences(firebaseUser.uid, prefs)
+        .then(() => pushToast('Profile preferences saved', 'success'))
+        .catch((err) => reportWriteError(err, 'Failed to save preferences'));
     },
-    [pushToast]
+    [firebaseUser, pushToast, reportWriteError]
   );
 
   /* ---------------- DOCUMENTS ---------------- */
   const addDocument = useCallback(
-    (doc: HRDocument) => {
-      setDocuments((prev) => {
-        const next = [doc, ...prev];
-        documentService.saveDocuments(next);
-        return next;
-      });
-      addAuditLog({
-        user: currentUser.name,
-        role: formatRoleLabel(currentRole),
-        action: 'Uploaded Document',
-        module: 'Documents',
-        description: `Uploaded ${doc.name} (v${doc.version}) with status ${doc.status}`,
-        result: 'Success',
-      });
-      if (doc.status === 'PENDING_APPROVAL') {
-        pushNotification({
-          recipientScope: 'admin',
-          title: 'Document Submitted for Approval',
-          message: `${doc.name} (v${doc.version}) is ready for policy review.`,
-          type: 'warning',
-          linkTo: '/admin/approvals',
-        });
-      }
+    (docItem: HRDocument) => {
+      if (!firebaseUser) return;
+      void firestoreService
+        .createDocument(docItem, firebaseUser.uid)
+        .then(() => {
+          addAuditLog({
+            user: currentUser.name,
+            role: formatRoleLabel(currentRole),
+            action: 'Uploaded Document',
+            module: 'Documents',
+            description: `Uploaded ${docItem.name} (v${docItem.version}) with status ${docItem.status}`,
+            result: 'Success',
+          });
+          if (docItem.status === 'PENDING_APPROVAL') {
+            pushNotification({
+              recipientScope: 'admin',
+              title: 'Document Submitted for Approval',
+              message: `${docItem.name} (v${docItem.version}) is ready for policy review.`,
+              type: 'warning',
+              linkTo: '/admin/approvals',
+            });
+          }
+        })
+        .catch((err) => reportWriteError(err, 'Failed to save document'));
     },
-    [addAuditLog, currentRole, currentUser.name, pushNotification]
+    [addAuditLog, currentRole, currentUser.name, firebaseUser, pushNotification, reportWriteError]
   );
 
   const updateDocument = useCallback(
     (id: string, patch: Partial<HRDocument>) => {
-      setDocuments((prev) => {
-        const next = prev.map((d) => (d.id === id ? { ...d, ...patch } : d));
-        documentService.saveDocuments(next);
-        return next;
-      });
-      pushToast('Document metadata updated', 'success');
+      void firestoreService
+        .updateDocument(id, patch)
+        .then(() => pushToast('Document metadata updated', 'success'))
+        .catch((err) => reportWriteError(err, 'Failed to update document'));
     },
-    [pushToast]
+    [pushToast, reportWriteError]
   );
 
   const deleteDocument = useCallback(
     (id: string) => {
       const target = documents.find((d) => d.id === id);
-      setDocuments((prev) => {
-        const next = prev.filter((d) => d.id !== id);
-        documentService.saveDocuments(next);
-        return next;
-      });
-      if (target) {
-        addAuditLog({
-          user: currentUser.name,
-          role: formatRoleLabel(currentRole),
-          action: 'Deleted Document',
-          module: 'Documents',
-          description: `Removed ${target.name} (v${target.version}) from Knowledge Base`,
-          result: 'Success',
-        });
-      }
-      pushToast('Document deleted from Knowledge Base', 'info');
+      void firestoreService
+        .deleteDocument(id)
+        .then(() => {
+          if (target) {
+            addAuditLog({
+              user: currentUser.name,
+              role: formatRoleLabel(currentRole),
+              action: 'Deleted Document',
+              module: 'Documents',
+              description: `Removed ${target.name} (v${target.version}) from Knowledge Base`,
+              result: 'Success',
+            });
+          }
+          pushToast('Document deleted from Knowledge Base', 'info');
+        })
+        .catch((err) => reportWriteError(err, 'Failed to delete document'));
     },
-    [addAuditLog, currentRole, currentUser.name, documents, pushToast]
+    [addAuditLog, currentRole, currentUser.name, documents, pushToast, reportWriteError]
   );
 
   const submitDocumentForApproval = useCallback(
     (id: string) => {
+      const target = documents.find((d) => d.id === id);
+      if (!target) return;
       const now = new Date().toISOString();
-      setDocuments((prev) => {
-        const next = prev.map((d) =>
-          d.id === id
-            ? {
-                ...d,
-                status: 'PENDING_APPROVAL' as const,
-                processing: {
-                  ...d.processing,
-                  textExtraction: 'Completed' as const,
-                  chunking: 'Completed' as const,
-                  embedding: 'Completed' as const,
-                  vectorIndexing: 'Completed' as const,
-                  chunksCount: d.processing.chunksCount || 24,
-                  lastUpdated: now,
-                },
-                approvalHistory: [
-                  ...d.approvalHistory,
-                  {
-                    id: `ap-${Date.now()}`,
-                    actor: currentUser.name,
-                    action: 'Submitted' as const,
-                    timestamp: now,
-                    comment: 'Submitted to HR Approval Queue.',
-                  },
-                ],
-              }
-            : d
-        );
-        documentService.saveDocuments(next);
-        return next;
-      });
-      pushToast('Submitted document to Approval Queue', 'success');
+      const patch: Partial<HRDocument> = {
+        status: 'PENDING_APPROVAL',
+        processing: {
+          ...target.processing,
+          textExtraction: 'Completed',
+          chunking: 'Completed',
+          embedding: 'Completed',
+          vectorIndexing: 'Completed',
+          chunksCount: target.processing.chunksCount || 24,
+          lastUpdated: now,
+        },
+        approvalHistory: [
+          ...target.approvalHistory,
+          {
+            id: `ap-${Date.now()}`,
+            actor: currentUser.name,
+            action: 'Submitted',
+            timestamp: now,
+            comment: 'Submitted to HR Approval Queue.',
+          },
+        ],
+      };
+      void firestoreService
+        .updateDocument(id, patch)
+        .then(() => pushToast('Submitted document to Approval Queue', 'success'))
+        .catch((err) => reportWriteError(err, 'Failed to submit document for approval'));
     },
-    [currentUser.name, pushToast]
+    [currentUser.name, documents, pushToast, reportWriteError]
   );
 
   const approveDocument = useCallback(
     (id: string, comment?: string) => {
       const target = documents.find((d) => d.id === id);
-      setDocuments((prev) => {
-        const next = prev.map((d) =>
-          d.id === id ? approvalService.approveDocument(d, currentUser.name, comment) : d
-        );
-        documentService.saveDocuments(next);
-        return next;
-      });
-      if (target) {
-        addAuditLog({
-          user: currentUser.name,
-          role: formatRoleLabel(currentRole),
-          action: 'Approved & Published',
-          module: 'Approvals',
-          description: `Approved and published ${target.name} (v${target.version})`,
-          result: 'Success',
-        });
-        pushNotification({
-          recipientScope: 'employee',
-          title: `Policy Published: ${target.name}`,
-          message: `Version ${target.version} is now approved and searchable in the AI HR Assistant.`,
-          type: 'success',
-          linkTo: '/employee/assistant',
-        });
-      }
-      pushToast('Document approved and published to AI Assistant', 'success');
+      if (!target) return;
+      const approved = approvalService.approveDocument(target, currentUser.name, comment);
+      void firestoreService
+        .updateDocument(id, {
+          status: approved.status,
+          rejectionReason: '',
+          processing: approved.processing,
+          approvalHistory: approved.approvalHistory,
+          versions: approved.versions,
+        })
+        .then(() => {
+          addAuditLog({
+            user: currentUser.name,
+            role: formatRoleLabel(currentRole),
+            action: 'Approved & Published',
+            module: 'Approvals',
+            description: `Approved and published ${target.name} (v${target.version})`,
+            result: 'Success',
+          });
+          pushNotification({
+            recipientScope: 'employee',
+            title: `Policy Published: ${target.name}`,
+            message: `Version ${target.version} is now approved and searchable in the AI HR Assistant.`,
+            type: 'success',
+            linkTo: '/employee/assistant',
+          });
+          pushToast('Document approved and published to AI Assistant', 'success');
+        })
+        .catch((err) => reportWriteError(err, 'Failed to approve document'));
     },
-    [addAuditLog, currentRole, currentUser.name, documents, pushNotification, pushToast]
+    [addAuditLog, currentRole, currentUser.name, documents, pushNotification, pushToast, reportWriteError]
   );
 
   const rejectDocument = useCallback(
     (id: string, reason: string) => {
       const target = documents.find((d) => d.id === id);
-      setDocuments((prev) => {
-        const next = prev.map((d) =>
-          d.id === id ? approvalService.rejectDocument(d, currentUser.name, reason) : d
-        );
-        documentService.saveDocuments(next);
-        return next;
-      });
-      if (target) {
-        addAuditLog({
-          user: currentUser.name,
-          role: formatRoleLabel(currentRole),
-          action: 'Rejected Document',
-          module: 'Approvals',
-          description: `Rejected ${target.name}: ${reason}`,
-          result: 'Success',
-        });
-      }
-      pushToast('Document rejected with reason recorded', 'warning');
+      if (!target) return;
+      const rejected = approvalService.rejectDocument(target, currentUser.name, reason);
+      void firestoreService
+        .updateDocument(id, {
+          status: rejected.status,
+          rejectionReason: rejected.rejectionReason,
+          approvalHistory: rejected.approvalHistory,
+          versions: rejected.versions,
+        })
+        .then(() => {
+          addAuditLog({
+            user: currentUser.name,
+            role: formatRoleLabel(currentRole),
+            action: 'Rejected Document',
+            module: 'Approvals',
+            description: `Rejected ${target.name}: ${reason}`,
+            result: 'Success',
+          });
+          pushToast('Document rejected with reason recorded', 'warning');
+        })
+        .catch((err) => reportWriteError(err, 'Failed to reject document'));
     },
-    [addAuditLog, currentRole, currentUser.name, documents, pushToast]
+    [addAuditLog, currentRole, currentUser.name, documents, pushToast, reportWriteError]
   );
 
   const archiveDocument = useCallback(
     (id: string) => {
+      const target = documents.find((d) => d.id === id);
+      if (!target) return;
       const now = new Date().toISOString();
-      setDocuments((prev) => {
-        const next = prev.map((d) =>
-          d.id === id
-            ? {
-                ...d,
-                status: 'ARCHIVED' as const,
-                approvalHistory: [
-                  ...d.approvalHistory,
-                  {
-                    id: `ap-${Date.now()}`,
-                    actor: currentUser.name,
-                    action: 'Archived' as const,
-                    timestamp: now,
-                  },
-                ],
-              }
-            : d
-        );
-        documentService.saveDocuments(next);
-        return next;
-      });
-      pushToast('Document archived and removed from employee search', 'info');
+      void firestoreService
+        .updateDocument(id, {
+          status: 'ARCHIVED',
+          approvalHistory: [
+            ...target.approvalHistory,
+            {
+              id: `ap-${Date.now()}`,
+              actor: currentUser.name,
+              action: 'Archived',
+              timestamp: now,
+            },
+          ],
+        })
+        .then(() => pushToast('Document archived and removed from employee search', 'info'))
+        .catch((err) => reportWriteError(err, 'Failed to archive document'));
     },
-    [currentUser.name, pushToast]
+    [currentUser.name, documents, pushToast, reportWriteError]
   );
 
   /* ---------------- CHAT & QUERIES ---------------- */
-  const upsertConversation = useCallback((conv: ChatConversation) => {
-    setConversations((prev) => {
-      const exists = prev.some((c) => c.id === conv.id);
-      const next = exists
-        ? [conv, ...prev.filter((c) => c.id !== conv.id)]
-        : [conv, ...prev];
-      chatService.saveConversations(next);
-      return next;
-    });
-  }, []);
+  const upsertConversation = useCallback(
+    (conv: ChatConversation) => {
+      if (!firebaseUser) return;
+      void firestoreService
+        .upsertConversation(conv, firebaseUser.uid)
+        .catch((err) => reportWriteError(err, 'Failed to save conversation'));
+    },
+    [firebaseUser, reportWriteError]
+  );
 
   const renameConversation = useCallback(
     (id: string, title: string) => {
-      setConversations((prev) => {
-        const next = prev.map((c) => (c.id === id ? { ...c, title: title.trim() || c.title } : c));
-        chatService.saveConversations(next);
-        return next;
-      });
-      pushToast('Conversation renamed', 'success');
+      void firestoreService
+        .renameConversation(id, title)
+        .then(() => pushToast('Conversation renamed', 'success'))
+        .catch((err) => reportWriteError(err, 'Failed to rename conversation'));
     },
-    [pushToast]
+    [pushToast, reportWriteError]
   );
 
   const deleteConversation = useCallback(
     (id: string) => {
-      setConversations((prev) => {
-        const next = prev.filter((c) => c.id !== id);
-        chatService.saveConversations(next);
-        return next;
-      });
-      pushToast('Conversation deleted', 'info');
+      void firestoreService
+        .deleteConversation(id)
+        .then(() => pushToast('Conversation deleted', 'info'))
+        .catch((err) => reportWriteError(err, 'Failed to delete conversation'));
     },
-    [pushToast]
+    [pushToast, reportWriteError]
   );
 
-  const logEmployeeQuery = useCallback((entry: EmployeeQueryLog) => {
-    setQueries((prev) => {
-      const next = [entry, ...prev];
-      analyticsService.saveQueries(next);
-      return next;
-    });
-  }, []);
+  const logEmployeeQuery = useCallback(
+    (entry: EmployeeQueryLog) => {
+      if (!firebaseUser) return;
+      void firestoreService
+        .createQueryLog(entry, firebaseUser.uid)
+        .catch((err) => console.error('Failed to log query:', err));
+    },
+    [firebaseUser]
+  );
 
   const setMessageFeedback = useCallback(
     (conversationId: string, messageId: string, feedback: 'helpful' | 'not_helpful') => {
+      if (!firebaseUser) return;
+      const conv = conversations.find((c) => c.id === conversationId);
+      if (!conv) return;
+
       let targetQuestion = '';
       let targetAnswer = '';
       let targetSource = 'No source cited';
 
-      setConversations((prev) => {
-        const next = prev.map((conv) => {
-          if (conv.id !== conversationId) return conv;
-          const idx = conv.messages.findIndex((m) => m.id === messageId);
-          if (idx >= 0) {
-            targetAnswer = conv.messages[idx].content;
-            if (conv.messages[idx].source) {
-              targetSource = `${conv.messages[idx].source!.documentName} (v${conv.messages[idx].source!.version}, p.${conv.messages[idx].source!.page})`;
-            }
-            if (idx > 0) targetQuestion = conv.messages[idx - 1].content;
-          }
-          return {
-            ...conv,
-            messages: conv.messages.map((m) =>
-              m.id === messageId ? { ...m, feedback } : m
-            ),
-          };
-        });
-        chatService.saveConversations(next);
-        return next;
-      });
+      const idx = conv.messages.findIndex((m) => m.id === messageId);
+      if (idx >= 0) {
+        targetAnswer = conv.messages[idx].content;
+        if (conv.messages[idx].source) {
+          targetSource = `${conv.messages[idx].source!.documentName} (v${conv.messages[idx].source!.version}, p.${conv.messages[idx].source!.page})`;
+        }
+        if (idx > 0) targetQuestion = conv.messages[idx - 1].content;
+      }
+
+      const updatedConv: ChatConversation = {
+        ...conv,
+        updatedAt: new Date().toISOString(),
+        messages: conv.messages.map((m) => (m.id === messageId ? { ...m, feedback } : m)),
+      };
+
+      void firestoreService
+        .upsertConversation(updatedConv, firebaseUser.uid)
+        .catch((err) => reportWriteError(err, 'Failed to record feedback'));
 
       if (feedback === 'not_helpful' && targetAnswer) {
         const newFb: FeedbackEscalation = {
-          id: `fb-${Date.now().toString().slice(-4)}`,
-          queryId: `qry-${Date.now().toString().slice(-4)}`,
+          id: `fb-${Date.now().toString().slice(-6)}`,
+          queryId: `qry-${Date.now().toString().slice(-6)}`,
           employeeName: currentUser.name,
           question: targetQuestion || 'Employee policy question',
           aiAnswer: targetAnswer,
@@ -540,11 +701,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           reviewStatus: 'Pending Review',
           internalNotes: [],
         };
-        setFeedbackList((prev) => {
-          const next = [newFb, ...prev];
-          analyticsService.saveFeedback(next);
-          return next;
-        });
+        void firestoreService
+          .createFeedback(newFb, firebaseUser.uid)
+          .catch((err) => console.error('Failed to log escalation feedback:', err));
       }
 
       pushToast(
@@ -554,27 +713,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         feedback === 'helpful' ? 'success' : 'info'
       );
     },
-    [currentUser.name, pushToast]
+    [conversations, currentUser.name, firebaseUser, pushToast, reportWriteError]
   );
 
   const toggleQueryEscalation = useCallback(
     (queryId: string) => {
-      setQueries((prev) => {
-        const next = prev.map((q) =>
-          q.id === queryId
-            ? {
-                ...q,
-                escalated: !q.escalated,
-                status: !q.escalated ? ('Escalated' as const) : ('Answered' as const),
-              }
-            : q
-        );
-        analyticsService.saveQueries(next);
-        return next;
-      });
-      pushToast('Query escalation status updated', 'info');
+      const target = queries.find((q) => q.id === queryId);
+      if (!target) return;
+      const nextEscalated = !target.escalated;
+      const nextStatus: EmployeeQueryLog['status'] = nextEscalated ? 'Escalated' : 'Answered';
+      void firestoreService
+        .updateQueryEscalation(queryId, nextEscalated, nextStatus)
+        .then(() => pushToast('Query escalation status updated', 'info'))
+        .catch((err) => reportWriteError(err, 'Failed to update escalation'));
     },
-    [pushToast]
+    [pushToast, queries, reportWriteError]
   );
 
   /* ---------------- TICKETS ---------------- */
@@ -588,7 +741,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       employeeOverride?: { name: string; id: string; email: string; dept: string };
     }) => {
       const now = new Date().toISOString();
-      const id = `TKT-${Math.floor(4830 + Math.random() * 900)}`;
+      const id = `TKT-${Math.floor(4830 + Math.random() * 9000)}`;
       const emp = payload.employeeOverride || {
         name: currentUser.name,
         id: currentUser.employeeId,
@@ -617,7 +770,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             authorRole: 'Employee',
             content: payload.description,
             timestamp: now,
-            attachment: payload.attachments?.[0],
+            ...(payload.attachments?.[0] ? { attachment: payload.attachments[0] } : {}),
           },
         ],
         assignmentHistory: [
@@ -632,24 +785,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ],
       };
 
-      setTickets((prev) => {
-        const next = [newTicket, ...prev];
-        ticketService.saveTickets(next);
-        return next;
-      });
+      if (firebaseUser) {
+        void firestoreService
+          .createTicket(newTicket, firebaseUser.uid)
+          .then(() => {
+            pushNotification({
+              recipientScope: 'admin',
+              title: `New HR Ticket: ${id}`,
+              message: `${emp.name} opened "${payload.subject}" (${payload.priority}).`,
+              type:
+                payload.priority === 'Urgent' || payload.priority === 'High' ? 'warning' : 'info',
+              linkTo: '/admin/tickets',
+            });
+            pushToast(`Ticket ${id} created and saved`, 'success');
+          })
+          .catch((err) => reportWriteError(err, 'Failed to create ticket'));
+      }
 
-      pushNotification({
-        recipientScope: 'admin',
-        title: `New HR Ticket: ${id}`,
-        message: `${emp.name} opened "${payload.subject}" (${payload.priority}).`,
-        type: payload.priority === 'Urgent' || payload.priority === 'High' ? 'warning' : 'info',
-        linkTo: '/admin/tickets',
-      });
-
-      pushToast(`Ticket ${id} created successfully`, 'success');
       return newTicket;
     },
-    [currentUser, pushNotification, pushToast]
+    [currentUser, firebaseUser, pushNotification, pushToast, reportWriteError]
   );
 
   const replyToTicket = useCallback(
@@ -658,159 +813,143 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       content: string,
       options?: { isInternalNote?: boolean; attachment?: TicketAttachment }
     ) => {
+      const target = tickets.find((t) => t.id === ticketId);
+      if (!target) return;
       const now = new Date().toISOString();
-      const isHR = currentRole !== 'employee';
+      const isHR = currentRole !== 'employee' && isAdminAccount;
       const isInternal = Boolean(options?.isInternalNote && isHR);
+      const nextStatus: TicketStatus =
+        isHR && !isInternal && target.status === 'Open' ? 'In Progress' : target.status;
 
-      setTickets((prev) => {
-        const next = prev.map((t) => {
-          if (t.id !== ticketId) return t;
-          const nextStatus: TicketStatus =
-            isHR && !isInternal && t.status === 'Open' ? 'In Progress' : t.status;
-          return {
-            ...t,
-            status: nextStatus,
-            updatedAt: now,
-            attachments: options?.attachment
-              ? [...t.attachments, options.attachment]
-              : t.attachments,
-            timeline: [
-              ...t.timeline,
-              {
-                id: `tl-${Date.now()}`,
-                author: currentUser.name,
-                authorRole: (isHR ? 'HR Admin' : 'Employee') as 'HR Admin' | 'Employee',
-                content,
-                timestamp: now,
-                isInternalNote: isInternal,
-                attachment: options?.attachment,
-              },
-            ],
-          };
-        });
-        ticketService.saveTickets(next);
-        return next;
-      });
+      const nextTimeline = [
+        ...target.timeline,
+        {
+          id: `tl-${Date.now()}`,
+          author: currentUser.name,
+          authorRole: (isHR ? 'HR Admin' : 'Employee') as 'HR Admin' | 'Employee',
+          content,
+          timestamp: now,
+          isInternalNote: isInternal,
+          ...(options?.attachment ? { attachment: options.attachment } : {}),
+        },
+      ];
 
-      if (isHR && !isInternal) {
-        pushNotification({
-          recipientScope: 'employee',
-          title: `HR replied to Ticket ${ticketId}`,
-          message: `${currentUser.name}: ${content.slice(0, 80)}`,
-          type: 'info',
-          linkTo: '/employee/tickets',
-        });
-      }
+      const nextAttachments = options?.attachment
+        ? [...target.attachments, options.attachment]
+        : target.attachments;
 
-      pushToast(isInternal ? 'Internal HR note added' : 'Reply posted to ticket', 'success');
+      const patch = isHR
+        ? { status: nextStatus, timeline: nextTimeline, attachments: nextAttachments }
+        : { timeline: nextTimeline, attachments: nextAttachments };
+
+      void firestoreService
+        .updateTicket(ticketId, patch)
+        .then(() => {
+          if (isHR && !isInternal) {
+            pushNotification({
+              recipientScope: 'employee',
+              title: `HR replied to Ticket ${ticketId}`,
+              message: `${currentUser.name}: ${content.slice(0, 80)}`,
+              type: 'info',
+              linkTo: '/employee/tickets',
+            });
+          }
+          pushToast(isInternal ? 'Internal HR note added' : 'Reply posted to ticket', 'success');
+        })
+        .catch((err) => reportWriteError(err, 'Failed to post ticket reply'));
     },
-    [currentRole, currentUser.name, pushNotification, pushToast]
+    [currentRole, currentUser.name, isAdminAccount, pushNotification, pushToast, reportWriteError, tickets]
   );
 
   const reassignTicket = useCallback(
     (ticketId: string, assignee: string, reason?: string) => {
+      const target = tickets.find((t) => t.id === ticketId);
+      if (!target) return;
       const now = new Date().toISOString();
-      setTickets((prev) => {
-        const next = prev.map((t) => {
-          if (t.id !== ticketId) return t;
-          return {
-            ...t,
-            assignedTo: assignee,
-            updatedAt: now,
-            assignmentHistory: [
-              ...t.assignmentHistory,
-              {
-                id: `as-${Date.now()}`,
-                from: t.assignedTo,
-                to: assignee,
-                changedBy: currentUser.name,
-                reason,
-                timestamp: now,
-              },
-            ],
-          };
-        });
-        ticketService.saveTickets(next);
-        return next;
-      });
-      addAuditLog({
-        user: currentUser.name,
-        role: formatRoleLabel(currentRole),
-        action: 'Reassigned Ticket',
-        module: 'Tickets',
-        description: `Assigned ${ticketId} to ${assignee}${reason ? ` (${reason})` : ''}`,
-        result: 'Success',
-      });
-      pushToast(`Ticket ${ticketId} assigned to ${assignee}`, 'success');
+      const nextHistory = [
+        ...target.assignmentHistory,
+        {
+          id: `as-${Date.now()}`,
+          from: target.assignedTo,
+          to: assignee,
+          changedBy: currentUser.name,
+          ...(reason ? { reason } : {}),
+          timestamp: now,
+        },
+      ];
+      void firestoreService
+        .updateTicket(ticketId, { assignedTo: assignee, assignmentHistory: nextHistory })
+        .then(() => {
+          addAuditLog({
+            user: currentUser.name,
+            role: formatRoleLabel(currentRole),
+            action: 'Reassigned Ticket',
+            module: 'Tickets',
+            description: `Assigned ${ticketId} to ${assignee}${reason ? ` (${reason})` : ''}`,
+            result: 'Success',
+          });
+          pushToast(`Ticket ${ticketId} assigned to ${assignee}`, 'success');
+        })
+        .catch((err) => reportWriteError(err, 'Failed to reassign ticket'));
     },
-    [addAuditLog, currentRole, currentUser.name, pushToast]
+    [addAuditLog, currentRole, currentUser.name, pushToast, reportWriteError, tickets]
   );
 
   const updateTicketStatus = useCallback(
     (ticketId: string, status: TicketStatus) => {
+      const target = tickets.find((t) => t.id === ticketId);
+      if (!target) return;
       const now = new Date().toISOString();
-      setTickets((prev) => {
-        const next = prev.map((t) =>
-          t.id === ticketId
-            ? {
-                ...t,
-                status,
-                updatedAt: now,
-                timeline: [
-                  ...t.timeline,
-                  {
-                    id: `tl-${Date.now()}`,
-                    author: currentUser.name,
-                    authorRole: 'System' as const,
-                    content: `Ticket status changed to ${status}.`,
-                    timestamp: now,
-                  },
-                ],
-              }
-            : t
-        );
-        ticketService.saveTickets(next);
-        return next;
-      });
-      if (status === 'Resolved' || status === 'Closed') {
-        pushNotification({
-          recipientScope: 'employee',
-          title: `Ticket ${ticketId} marked ${status}`,
-          message: `${currentUser.name} updated your ticket status to ${status}.`,
-          type: 'success',
-          linkTo: '/employee/tickets',
-        });
-      }
-      pushToast(`Ticket ${ticketId} marked ${status}`, 'success');
+      const nextTimeline = [
+        ...target.timeline,
+        {
+          id: `tl-${Date.now()}`,
+          author: currentUser.name,
+          authorRole: 'System' as const,
+          content: `Ticket status changed to ${status}.`,
+          timestamp: now,
+        },
+      ];
+      void firestoreService
+        .updateTicket(ticketId, { status, timeline: nextTimeline })
+        .then(() => {
+          if (status === 'Resolved' || status === 'Closed') {
+            pushNotification({
+              recipientScope: 'employee',
+              title: `Ticket ${ticketId} marked ${status}`,
+              message: `${currentUser.name} updated your ticket status to ${status}.`,
+              type: 'success',
+              linkTo: '/employee/tickets',
+            });
+          }
+          pushToast(`Ticket ${ticketId} marked ${status}`, 'success');
+        })
+        .catch((err) => reportWriteError(err, 'Failed to update ticket status'));
     },
-    [currentUser.name, pushNotification, pushToast]
+    [currentUser.name, pushNotification, pushToast, reportWriteError, tickets]
   );
 
   /* ---------------- FEEDBACK ---------------- */
   const updateFeedbackStatus = useCallback(
     (id: string, reviewStatus: FeedbackEscalation['reviewStatus']) => {
-      setFeedbackList((prev) => {
-        const next = prev.map((f) => (f.id === id ? { ...f, reviewStatus } : f));
-        analyticsService.saveFeedback(next);
-        return next;
-      });
-      pushToast(`Feedback item marked as ${reviewStatus}`, 'success');
+      void firestoreService
+        .updateFeedback(id, { reviewStatus })
+        .then(() => pushToast(`Feedback item marked as ${reviewStatus}`, 'success'))
+        .catch((err) => reportWriteError(err, 'Failed to update feedback status'));
     },
-    [pushToast]
+    [pushToast, reportWriteError]
   );
 
   const addFeedbackNote = useCallback(
     (id: string, note: string) => {
-      setFeedbackList((prev) => {
-        const next = prev.map((f) =>
-          f.id === id ? { ...f, internalNotes: [...f.internalNotes, note] } : f
-        );
-        analyticsService.saveFeedback(next);
-        return next;
-      });
-      pushToast('Internal review note saved', 'success');
+      const target = feedbackList.find((f) => f.id === id);
+      if (!target) return;
+      void firestoreService
+        .updateFeedback(id, { internalNotes: [...target.internalNotes, note] })
+        .then(() => pushToast('Internal review note saved', 'success'))
+        .catch((err) => reportWriteError(err, 'Failed to save review note'));
     },
-    [pushToast]
+    [feedbackList, pushToast, reportWriteError]
   );
 
   const createTicketFromFeedback = useCallback(
@@ -829,18 +968,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           dept: 'Escalated Query',
         },
       });
-      setFeedbackList((prev) => {
-        const next = prev.map((f) =>
-          f.id === id
-            ? { ...f, reviewStatus: 'Ticket Created' as const, linkedTicketId: ticket.id }
-            : f
-        );
-        analyticsService.saveFeedback(next);
-        return next;
-      });
+      void firestoreService
+        .updateFeedback(id, { reviewStatus: 'Ticket Created', linkedTicketId: ticket.id })
+        .catch((err) => reportWriteError(err, 'Failed to link escalated ticket'));
       return ticket;
     },
-    [createTicket, feedbackList]
+    [createTicket, feedbackList, reportWriteError]
   );
 
   /* ---------------- USERS & ROLES ---------------- */
@@ -852,42 +985,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         id: `usr-${Date.now()}`,
         avatarColor: palette[Math.floor(Math.random() * palette.length)],
       };
-      setUsers((prev) => {
-        const next = [created, ...prev];
-        userService.saveUsers(next);
-        return next;
-      });
-      addAuditLog({
-        user: currentUser.name,
-        role: formatRoleLabel(currentRole),
-        action: 'Created User',
-        module: 'Users',
-        description: `Added ${created.name} (${created.employeeId}) as ${formatRoleLabel(created.role)}`,
-        result: 'Success',
-      });
-      pushToast(`Added ${created.name} to directory`, 'success');
+      void firestoreService
+        .createUserRecord(created)
+        .then(() => {
+          addAuditLog({
+            user: currentUser.name,
+            role: formatRoleLabel(currentRole),
+            action: 'Created User',
+            module: 'Users',
+            description: `Added ${created.name} (${created.employeeId}) as ${formatRoleLabel(created.role)}`,
+            result: 'Success',
+          });
+          pushToast(`Added ${created.name} to directory`, 'success');
+        })
+        .catch((err) => reportWriteError(err, 'Failed to add user'));
     },
-    [addAuditLog, currentRole, currentUser.name, pushToast]
+    [addAuditLog, currentRole, currentUser.name, pushToast, reportWriteError]
   );
 
   const updateUser = useCallback(
     (id: string, patch: Partial<UserProfile>) => {
-      setUsers((prev) => {
-        const next = prev.map((u) => (u.id === id ? { ...u, ...patch } : u));
-        userService.saveUsers(next);
-        return next;
-      });
-      addAuditLog({
-        user: currentUser.name,
-        role: formatRoleLabel(currentRole),
-        action: 'Updated User',
-        module: 'Users',
-        description: `Updated user record ${id}`,
-        result: 'Success',
-      });
-      pushToast('User account updated', 'success');
+      void firestoreService
+        .updateUserRecord(id, patch)
+        .then(() => {
+          addAuditLog({
+            user: currentUser.name,
+            role: formatRoleLabel(currentRole),
+            action: 'Updated User',
+            module: 'Users',
+            description: `Updated user record ${id}`,
+            result: 'Success',
+          });
+          pushToast('User account updated', 'success');
+        })
+        .catch((err) => reportWriteError(err, 'Failed to update user'));
     },
-    [addAuditLog, currentRole, currentUser.name, pushToast]
+    [addAuditLog, currentRole, currentUser.name, pushToast, reportWriteError]
   );
 
   const toggleUserStatus = useCallback(
@@ -896,108 +1029,116 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!target) return;
       const nextStatus: UserProfile['status'] =
         target.status === 'Active' ? 'Inactive' : 'Active';
-      setUsers((prev) => {
-        const next = prev.map((u) => (u.id === id ? { ...u, status: nextStatus } : u));
-        userService.saveUsers(next);
-        return next;
-      });
-      addAuditLog({
-        user: currentUser.name,
-        role: formatRoleLabel(currentRole),
-        action: nextStatus === 'Active' ? 'Reactivated User' : 'Deactivated User',
-        module: 'Users',
-        description: `Set ${target.name} (${target.employeeId}) to ${nextStatus}`,
-        result: 'Success',
-      });
-      pushToast(`${target.name} is now ${nextStatus}`, 'info');
+      void firestoreService
+        .updateUserRecord(id, { status: nextStatus })
+        .then(() => {
+          addAuditLog({
+            user: currentUser.name,
+            role: formatRoleLabel(currentRole),
+            action: nextStatus === 'Active' ? 'Reactivated User' : 'Deactivated User',
+            module: 'Users',
+            description: `Set ${target.name} (${target.employeeId}) to ${nextStatus}`,
+            result: 'Success',
+          });
+          pushToast(`${target.name} is now ${nextStatus}`, 'info');
+        })
+        .catch((err) => reportWriteError(err, 'Failed to change user status'));
     },
-    [addAuditLog, currentRole, currentUser.name, pushToast, users]
+    [addAuditLog, currentRole, currentUser.name, pushToast, reportWriteError, users]
   );
 
   const toggleRolePermission = useCallback(
     (role: UserRole, permissionKey: string) => {
-      if (currentRole !== 'super_admin') {
+      if (currentRole !== 'super_admin' || !firebaseUser) {
         pushToast('Only Super Admins can modify role permissions', 'warning');
         return;
       }
-      setRolePermissions((prev) => {
-        const next: RolePermissionsMatrix = {
-          ...prev,
-          [role]: {
-            ...prev[role],
-            [permissionKey]: !prev[role][permissionKey],
-          },
-        };
-        userService.saveRolePermissions(next);
-        return next;
-      });
-      addAuditLog({
-        user: currentUser.name,
-        role: 'Super Admin',
-        action: 'Updated Permission',
-        module: 'Roles',
-        description: `Toggled "${permissionKey}" for ${formatRoleLabel(role)}`,
-        result: 'Success',
-      });
-      pushToast('Role permission matrix updated', 'success');
+      const next: RolePermissionsMatrix = {
+        ...rolePermissions,
+        [role]: {
+          ...rolePermissions[role],
+          [permissionKey]: !rolePermissions[role][permissionKey],
+        },
+      };
+      setRolePermissions(next);
+      void firestoreService
+        .saveWorkspaceSetting('role_permissions', next, firebaseUser.uid)
+        .then(() => {
+          addAuditLog({
+            user: currentUser.name,
+            role: 'Super Admin',
+            action: 'Updated Permission',
+            module: 'Roles',
+            description: `Toggled "${permissionKey}" for ${formatRoleLabel(role)}`,
+            result: 'Success',
+          });
+          pushToast('Role permission matrix saved', 'success');
+        })
+        .catch((err) => reportWriteError(err, 'Failed to save role permissions'));
     },
-    [addAuditLog, currentRole, currentUser.name, pushToast]
+    [addAuditLog, currentRole, currentUser.name, firebaseUser, pushToast, reportWriteError, rolePermissions]
   );
 
   /* ---------------- NOTIFICATIONS & AI CONFIG ---------------- */
-  const markNotificationRead = useCallback((id: string) => {
-    setNotifications((prev) => {
-      const next = prev.map((n) => (n.id === id ? { ...n, read: true } : n));
-      employeeService.saveNotifications(next);
-      return next;
-    });
-  }, []);
+  const markNotificationRead = useCallback(
+    (id: string) => {
+      void firestoreService
+        .markNotificationRead(id)
+        .catch((err) => reportWriteError(err, 'Failed to mark notification read'));
+    },
+    [reportWriteError]
+  );
 
   const markAllNotificationsRead = useCallback(
     (scope: 'employee' | 'admin') => {
-      setNotifications((prev) => {
-        const next = prev.map((n) =>
-          n.recipientScope === scope || n.recipientScope === 'all' ? { ...n, read: true } : n
-        );
-        employeeService.saveNotifications(next);
-        return next;
-      });
-      pushToast('All notifications marked as read', 'info');
+      const targets = notifications.filter(
+        (n) => !n.read && (n.recipientScope === scope || n.recipientScope === 'all')
+      );
+      void Promise.all(targets.map((n) => firestoreService.markNotificationRead(n.id)))
+        .then(() => pushToast('All notifications marked as read', 'info'))
+        .catch((err) => reportWriteError(err, 'Failed to update notifications'));
     },
-    [pushToast]
+    [notifications, pushToast, reportWriteError]
   );
 
   const updateAIConfig = useCallback(
     (cfg: AIConfigurationSettings) => {
+      if (!firebaseUser) return;
       setAIConfig(cfg);
-      analyticsService.saveAIConfig(cfg);
-      addAuditLog({
-        user: currentUser.name,
-        role: formatRoleLabel(currentRole),
-        action: 'Updated AI Config',
-        module: 'AI Config',
-        description: `Saved retrieval Top-K=${cfg.topK}, Threshold=${cfg.similarityThreshold}, Temp=${cfg.temperature}`,
-        result: 'Success',
-      });
-      pushToast('AI configuration saved', 'success');
+      void firestoreService
+        .saveWorkspaceSetting('ai_config', cfg, firebaseUser.uid)
+        .then(() => {
+          addAuditLog({
+            user: currentUser.name,
+            role: formatRoleLabel(currentRole),
+            action: 'Updated AI Config',
+            module: 'AI Config',
+            description: `Saved retrieval Top-K=${cfg.topK}, Threshold=${cfg.similarityThreshold}, Temp=${cfg.temperature}`,
+            result: 'Success',
+          });
+          pushToast('AI configuration saved to Firestore', 'success');
+        })
+        .catch((err) => reportWriteError(err, 'Failed to save AI configuration'));
     },
-    [addAuditLog, currentRole, currentUser.name, pushToast]
+    [addAuditLog, currentRole, currentUser.name, firebaseUser, pushToast, reportWriteError]
   );
 
   const resetDemoData = useCallback(() => {
-    clearAppStorage();
     window.location.reload();
   }, []);
 
   const value = useMemo<AppContextValue>(
     () => ({
+      authReady,
+      firebaseUser,
       isAuthenticated,
+      isAdminAccount,
       currentRole,
       currentUser,
       language,
       setLanguage,
       switchRole,
-      login,
+      signInWithGoogle,
       logout,
       updateEmployeePreferences,
       documents,
@@ -1044,13 +1185,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       resetDemoData,
     }),
     [
+      authReady,
+      firebaseUser,
       isAuthenticated,
+      isAdminAccount,
       currentRole,
       currentUser,
       language,
       setLanguage,
       switchRole,
-      login,
+      signInWithGoogle,
       logout,
       updateEmployeePreferences,
       documents,

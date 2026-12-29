@@ -1,98 +1,52 @@
-import React, { useState } from 'react';
-import { zodResolver } from '@hookform/resolvers/zod';
+import React, { useEffect, useState } from 'react';
 import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import InputAdornment from '@mui/material/InputAdornment';
-import TextField from '@mui/material/TextField';
 import { motion } from 'framer-motion';
-import { ArrowRight, Eye, EyeOff, ShieldCheck, User, UserCog } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { CheckCircle2, FileCheck2, Lock, MessageSquareText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { z } from 'zod';
 import { Loader } from '../../components/common/Loader';
 import { useApp } from '../../contexts/AppContext';
-import { UserRole } from '../../types';
 
-const loginSchema = z.object({
-  email: z.string().email('Please enter a valid company email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-});
-
-type LoginFormValues = z.infer<typeof loginSchema>;
-
-const DEMO_ROLES: {
-  role: UserRole;
-  title: string;
-  user: string;
-  desc: string;
-  target: string;
-  icon: React.ReactNode;
-}[] = [
+const WORKSPACE_HIGHLIGHTS = [
   {
-    role: 'employee',
-    title: 'Employee',
-    user: 'Alex Rivera · Senior Frontend Engineer',
-    desc: 'Ask policy questions in English, Hindi or Kannada, inspect source citations, and track HR tickets.',
-    target: '/employee/dashboard',
-    icon: <User className="w-4 h-4" />,
+    icon: <MessageSquareText className="w-4 h-4" />,
+    title: 'Saved Policy Conversations',
+    description: 'Resume multilingual HR policy Q&A threads across sessions and devices.',
   },
   {
-    role: 'hr_admin',
-    title: 'HR Admin',
-    user: 'Maya Lin · HR Policy Manager',
-    desc: 'Manage policy documents, review approvals, respond to employee tickets, and audit query feedback.',
-    target: '/admin/dashboard',
-    icon: <UserCog className="w-4 h-4" />,
+    icon: <FileCheck2 className="w-4 h-4" />,
+    title: 'Approved Policy Knowledge Base',
+    description: 'Every answer is grounded in verified, HR-approved policy documents.',
   },
   {
-    role: 'super_admin',
-    title: 'Super Admin',
-    user: 'Vikram Rao · VP of People Systems',
-    desc: 'Full governance access including RBAC permissions matrix, audit trails, and AI retrieval settings.',
-    target: '/admin/dashboard',
-    icon: <ShieldCheck className="w-4 h-4" />,
+    icon: <Lock className="w-4 h-4" />,
+    title: 'Verified Identity & Access Control',
+    description: 'Google Sign-In secures private HR tickets, profile preferences, and admin controls.',
   },
 ];
 
 export const LoginPage: React.FC = () => {
-  const { login } = useApp();
+  const { authReady, isAuthenticated, currentRole, signInWithGoogle } = useApp();
   const navigate = useNavigate();
-  const [showPassword, setShowPassword] = useState(false);
-  const [signingInTarget, setSigningInTarget] = useState<'form' | UserRole | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: 'alex.rivera@hrclause.io',
-      password: 'hrclause-demo',
-    },
-  });
+  useEffect(() => {
+    if (authReady && isAuthenticated) {
+      navigate(currentRole === 'employee' ? '/employee/dashboard' : '/admin/dashboard', {
+        replace: true,
+      });
+    }
+  }, [authReady, isAuthenticated, currentRole, navigate]);
 
-  const onSubmit = (values: LoginFormValues) => {
-    if (signingInTarget) return;
-    setSigningInTarget('form');
-    const inferredRole: UserRole = values.email.includes('vikram')
-      ? 'super_admin'
-      : values.email.includes('maya') || values.email.includes('hr')
-      ? 'hr_admin'
-      : 'employee';
-    window.setTimeout(() => {
-      login(values.email, inferredRole);
-      navigate(inferredRole === 'employee' ? '/employee/dashboard' : '/admin/dashboard');
-    }, 280);
-  };
-
-  const handleQuickEnter = (role: UserRole, target: string) => {
-    if (signingInTarget) return;
-    setSigningInTarget(role);
-    window.setTimeout(() => {
-      login('', role);
-      navigate(target);
-    }, 260);
+  const handleGoogleSignIn = async () => {
+    if (signingIn) return;
+    setSigningIn(true);
+    const role = await signInWithGoogle();
+    setSigningIn(false);
+    if (role) {
+      navigate(role === 'employee' ? '/employee/dashboard' : '/admin/dashboard', {
+        replace: true,
+      });
+    }
   };
 
   return (
@@ -103,7 +57,7 @@ export const LoginPage: React.FC = () => {
       className="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start"
     >
       {/* Sign-in Card: Full width below 768px, centered via fluid grid tracks on md+ */}
-      <section className="col-span-1 md:col-start-3 md:col-span-8 lg:col-start-4 lg:col-span-6 w-full min-w-0 bg-white border border-[#E3E9DD] rounded-2xl p-5 sm:p-8 grid grid-cols-1 gap-5">
+      <section className="col-span-1 md:col-start-3 md:col-span-8 lg:col-start-4 lg:col-span-6 w-full min-w-0 bg-white border border-[#E3E9DD] rounded-2xl p-5 sm:p-8 grid grid-cols-1 gap-6">
         <div className="grid grid-cols-1 gap-2">
           <span className="justify-self-start inline-flex items-center px-3 py-1 rounded-full bg-[#DAE7C7] text-[#08482D] text-xs font-medium mb-1">
             Single-Company HR Workspace
@@ -112,75 +66,22 @@ export const LoginPage: React.FC = () => {
             Sign in to HR Clause
           </h1>
           <p className="text-sm sm:text-base text-[#5E5E61] leading-relaxed">
-            Access company policy guidance, document citations, and HR support tickets.
+            Use your Google account to securely access approved company policies, saved AI
+            conversations, and HR support tickets.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4" noValidate>
-          <TextField
-            fullWidth
-            id="login-email"
-            label="Work Email"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            {...register('email')}
-            error={Boolean(errors.email)}
-            helperText={errors.email?.message}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                minHeight: '3rem',
-              },
-            }}
-          />
-
-          <TextField
-            fullWidth
-            id="login-password"
-            label="Password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="current-password"
-            {...register('password')}
-            error={Boolean(errors.password)}
-            helperText={errors.password?.message}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                minHeight: '3rem',
-              },
-            }}
-            slotProps={{
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      edge="end"
-                      sx={{ width: '2.5rem', height: '2.5rem', color: '#5E5E61' }}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-
+        <div className="grid grid-cols-1 gap-3.5">
           <Button
-            type="submit"
+            type="button"
             variant="contained"
             fullWidth
-            disabled={Boolean(signingInTarget)}
-            endIcon={signingInTarget === 'form' ? undefined : <ArrowRight className="w-4 h-4" />}
+            disabled={signingIn || !authReady}
+            onClick={handleGoogleSignIn}
             sx={{
-              minHeight: '3rem',
-              py: 1.35,
-              mt: 0.5,
-              fontSize: '0.9375rem',
+              minHeight: '3.25rem',
+              py: 1.5,
+              fontSize: '0.95rem',
               '&.Mui-disabled': {
                 backgroundColor: '#08482D',
                 color: '#FFFFFF',
@@ -188,67 +89,61 @@ export const LoginPage: React.FC = () => {
               },
             }}
           >
-            {signingInTarget === 'form' ? (
-              <Loader size="sm" tone="light" label="Signing in…" />
+            {signingIn ? (
+              <Loader size="sm" tone="light" label="Signing in with Google…" />
             ) : (
-              'Continue to Workspace'
+              <span className="inline-flex items-center justify-center gap-2.5">
+                <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#FFFFFF"
+                    d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.38-1.56 4.05-5.27 4.05-3.17 0-5.76-2.62-5.76-5.85s2.59-5.85 5.76-5.85c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.78 3.91 14.68 3 12.17 3 7.1 3 3 7.1 3 12.28s4.1 9.28 9.17 9.28c5.3 0 8.81-3.73 8.81-8.98 0-.6-.06-1.06-.15-1.48h.52z"
+                  />
+                </svg>
+                <span>Continue with Google</span>
+              </span>
             )}
           </Button>
-        </form>
 
-        <p className="text-xs text-[#5E5E61] pt-4 border-t border-[#EFF3EB] leading-relaxed break-anywhere">
-          Frontend simulation mode — no backend credentials required. Pick any role below to explore
-          immediately.
-        </p>
-      </section>
-
-      {/* Instant Role Explorer: Stacked full-width buttons below 768px, 3-column grid on md+ */}
-      <section className="col-span-1 md:col-span-12 w-full min-w-0 bg-[#FAFBF7] border border-[#E3E9DD] rounded-2xl p-5 sm:p-7 grid grid-cols-1 gap-4">
-        <div className="grid grid-cols-1 gap-1.5">
-          <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1">
-            <h2 className="font-display font-bold text-heading-lg text-[#101410]">
-              Instant Role Explorer
-            </h2>
-            <span className="font-note text-2xl text-[#08482D] -rotate-2 justify-self-start sm:justify-self-end">
-              Try all 3 roles!
+          <div className="flex items-center gap-2 text-xs text-[#5E5E61] bg-[#FAFBF7] border border-[#E3E9DD] rounded-xl px-3.5 py-2.5">
+            <CheckCircle2 className="w-4 h-4 text-[#08482D] shrink-0" />
+            <span>
+              Your profile, policy chats, and support tickets are persisted securely to your
+              account.
             </span>
           </div>
-          <p className="text-sm text-[#5E5E61] leading-relaxed">
-            Jump straight into any portal with pre-seeded illustrative policies, chats, and tickets.
-          </p>
+        </div>
+      </section>
+
+      {/* Workspace Highlights */}
+      <section className="col-span-1 md:col-span-12 w-full min-w-0 bg-[#FAFBF7] border border-[#E3E9DD] rounded-2xl p-5 sm:p-7 grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1">
+          <h2 className="font-display font-bold text-heading-lg text-[#101410]">
+            What awaits inside your portal
+          </h2>
+          <span className="font-note text-2xl text-[#08482D] -rotate-2 justify-self-start sm:justify-self-end">
+            Synced in real time
+          </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-stretch">
-          {DEMO_ROLES.map((item) => {
-            const isLoadingRole = signingInTarget === item.role;
-            return (
-              <button
-                key={item.role}
-                type="button"
-                disabled={Boolean(signingInTarget)}
-                onClick={() => handleQuickEnter(item.role, item.target)}
-                className="w-full h-full min-w-0 text-left bg-white border border-[#E3E9DD] hover:border-[#08482D] hover:bg-[#FCFDF9] disabled:opacity-70 rounded-xl p-4 transition-colors group grid grid-cols-1 content-between gap-3"
-              >
-                <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-[#EAF2DF] text-[#08482D] grid place-items-center shrink-0">
-                    {item.icon}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm sm:text-base font-semibold text-[#101410] group-hover:text-[#08482D] leading-snug">
-                      {item.title}
-                    </p>
-                    <p className="text-xs text-[#5E5E61] truncate">{item.user}</p>
-                  </div>
-                  {isLoadingRole ? (
-                    <Loader size="sm" className="mt-1" />
-                  ) : (
-                    <ArrowRight className="w-4 h-4 text-[#5E5E61] group-hover:text-[#08482D] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
-                  )}
+          {WORKSPACE_HIGHLIGHTS.map((item) => (
+            <div
+              key={item.title}
+              className="w-full h-full min-w-0 bg-white border border-[#E3E9DD] rounded-xl p-4 grid grid-cols-1 content-start gap-2.5"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-lg bg-[#EAF2DF] text-[#08482D] grid place-items-center shrink-0">
+                  {item.icon}
                 </div>
-                <p className="text-xs sm:text-sm text-[#5E5E61] leading-relaxed">{item.desc}</p>
-              </button>
-            );
-          })}
+                <p className="text-sm sm:text-base font-semibold text-[#101410] leading-snug">
+                  {item.title}
+                </p>
+              </div>
+              <p className="text-xs sm:text-sm text-[#5E5E61] leading-relaxed">
+                {item.description}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
     </motion.div>

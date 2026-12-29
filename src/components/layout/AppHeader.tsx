@@ -85,7 +85,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             aria-expanded={menuOpen}
             className="inline-flex items-center gap-2 p-1 sm:pl-1.5 sm:pr-2.5 rounded-full bg-white border border-[#E3E9DD] hover:border-[#08482D] transition-colors min-h-[40px]"
           >
-            <UserAvatar name={currentUser.name} color={currentUser.avatarColor} size={30} />
+            <UserAvatar
+              name={currentUser.name}
+              photoURL={currentUser.photoURL}
+              color={currentUser.avatarColor}
+              size={30}
+            />
             <div className="hidden sm:block text-left leading-tight">
               <p className="text-[13px] font-semibold text-[#101410] whitespace-nowrap">
                 {currentUser.name}
@@ -127,13 +132,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 className="w-full text-left px-3 py-2.5 rounded-[9px] text-[13px] font-medium text-[#5E5E61] hover:bg-[#F5F8EF] hover:text-[#101410] flex items-center gap-2"
               >
                 <RotateCcw className="w-4 h-4" />
-                Reset Demo Data
+                Refresh Workspace
               </button>
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   setMenuOpen(false);
-                  logout();
+                  await logout();
                   navigate('/login');
                 }}
                 className="w-full text-left px-3 py-2.5 rounded-[9px] text-[13px] font-medium text-[#C74646] hover:bg-[#FCEAEA] flex items-center gap-2"

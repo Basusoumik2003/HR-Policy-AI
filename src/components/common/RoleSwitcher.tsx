@@ -39,7 +39,7 @@ const ROLES: {
 ];
 
 export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({ compact = false }) => {
-  const { currentRole, switchRole } = useApp();
+  const { currentRole, isAdminAccount, switchRole } = useApp();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -68,6 +68,15 @@ export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({ compact = false }) =
     switchRole(role);
     navigate(target);
   };
+
+  if (!isAdminAccount) {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EAF2DF] border border-[#D4E2C2] text-[#08482D] text-[12.5px] font-semibold whitespace-nowrap">
+        <User className="w-3.5 h-3.5" />
+        <span>Employee</span>
+      </span>
+    );
+  }
 
   if (compact) {
     const activeRole = ROLES.find((r) => r.role === currentRole) || ROLES[0];

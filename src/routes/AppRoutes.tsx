@@ -69,16 +69,20 @@ const EmployeeProfilePage = lazy(() =>
 );
 
 const EmployeeRouteGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated, currentRole } = useApp();
+  const { authReady, isAuthenticated, currentRole } = useApp();
+  if (!authReady) return <Loader fullScreen size="lg" label="Verifying session…" />;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (currentRole !== 'employee') return <Navigate to="/admin/dashboard" replace />;
   return <>{children}</>;
 };
 
 const AdminRouteGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated, currentRole } = useApp();
+  const { authReady, isAuthenticated, isAdminAccount, currentRole } = useApp();
+  if (!authReady) return <Loader fullScreen size="lg" label="Verifying session…" />;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (currentRole === 'employee') return <Navigate to="/employee/dashboard" replace />;
+  if (!isAdminAccount || currentRole === 'employee') {
+    return <Navigate to="/employee/dashboard" replace />;
+  }
   return <>{children}</>;
 };
 

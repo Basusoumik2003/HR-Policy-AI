@@ -1,0 +1,909 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and personal HR assistant preferences, isolated per user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID or directory record identifier."
+        },
+        "employeeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Company employee identifier."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Full display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified company email address (PII)."
+        },
+        "photoURL": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional Google profile avatar URL."
+        },
+        "department": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Employee department."
+        },
+        "designation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Job title or designation."
+        },
+        "reportingManager": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Reporting manager name."
+        },
+        "joiningDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "ISO date string for joining date."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["employee", "hr_admin", "super_admin"],
+          "description": "RBAC role enforced by Firestore security rules."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Inactive"],
+          "description": "Account lifecycle status."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["English", "Hindi", "Kannada"],
+          "description": "Preferred AI HR Assistant response language."
+        },
+        "phoneExtension": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30,
+          "description": "Optional internal phone extension."
+        },
+        "workLocation": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Office or hybrid location."
+        },
+        "emailNotifications": {
+          "type": "boolean",
+          "description": "Receive email alerts for HR ticket replies."
+        },
+        "policyDigest": {
+          "type": "boolean",
+          "description": "Receive monthly HR policy update digest."
+        },
+        "avatarColor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "description": "Fallback avatar hex color."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "uid",
+        "employeeId",
+        "name",
+        "email",
+        "department",
+        "designation",
+        "reportingManager",
+        "joiningDate",
+        "role",
+        "status",
+        "preferredLanguage",
+        "emailNotifications",
+        "policyDigest",
+        "avatarColor",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted registry mapping admin Firebase Auth UIDs to administrative roles.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["hr_admin", "super_admin"]
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "grantedBy", "createdAt"]
+    },
+    "HRDocument": {
+      "title": "HRDocument",
+      "description": "Company HR policy document metadata, approval workflow state, and indexed excerpts.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "fileType": {
+          "type": "string",
+          "enum": ["PDF", "DOCX", "TXT"]
+        },
+        "fileSize": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Leave & Attendance",
+            "Remote & Hybrid Work",
+            "Health & Benefits",
+            "Compensation & Payroll",
+            "Code of Conduct",
+            "Onboarding & Exit"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "uploadedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "uploadedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uploadedDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "effectiveDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "expiryDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "accessScope": {
+          "type": "string",
+          "enum": ["All Employees", "Full-Time Only", "People Managers", "HR Only"]
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list of up to 15 policy tags."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "PROCESSING",
+            "PENDING_APPROVAL",
+            "APPROVED",
+            "REJECTED",
+            "PUBLISHED",
+            "ARCHIVED"
+          ]
+        },
+        "rejectionReason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "processing": {
+          "type": "object"
+        },
+        "versions": {
+          "type": "array"
+        },
+        "approvalHistory": {
+          "type": "array"
+        },
+        "samplePages": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "fileName",
+        "fileType",
+        "fileSize",
+        "description",
+        "category",
+        "version",
+        "uploadedBy",
+        "uploadedByUid",
+        "uploadedDate",
+        "effectiveDate",
+        "accessScope",
+        "tags",
+        "status",
+        "processing",
+        "versions",
+        "approvalHistory",
+        "samplePages",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatConversation": {
+      "title": "ChatConversation",
+      "description": "Private AI HR Assistant conversation thread owned by an authenticated employee.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "employeeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "language": {
+          "type": "string",
+          "enum": ["English", "Hindi", "Kannada"]
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "updatedAtIso": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "messages": {
+          "type": "array",
+          "description": "Bounded conversation messages (up to 100 entries)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "title",
+        "employeeId",
+        "employeeName",
+        "language",
+        "category",
+        "updatedAtIso",
+        "messages",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HRTicket": {
+      "title": "HRTicket",
+      "description": "Employee HR support ticket with timeline messages and admin workflow statuses.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "employeeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "employeeEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "employeeDepartment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Urgent"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Open", "In Progress", "Resolved", "Closed"]
+        },
+        "assignedTo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAtIso": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "updatedAtIso": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "attachments": {
+          "type": "array"
+        },
+        "timeline": {
+          "type": "array"
+        },
+        "assignmentHistory": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "subject",
+        "category",
+        "description",
+        "employeeId",
+        "employeeName",
+        "employeeEmail",
+        "employeeDepartment",
+        "priority",
+        "status",
+        "assignedTo",
+        "createdAtIso",
+        "updatedAtIso",
+        "attachments",
+        "timeline",
+        "assignmentHistory",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmployeeQueryLog": {
+      "title": "EmployeeQueryLog",
+      "description": "Logged employee AI policy query for analytics and escalation review.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "employeeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "department": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "aiResponse": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6000
+        },
+        "language": {
+          "type": "string",
+          "enum": ["English", "Hindi", "Kannada"]
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Answered", "Unanswered", "Escalated"]
+        },
+        "feedback": {
+          "type": "string",
+          "enum": ["Helpful", "Not Helpful", "None"]
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "source": {
+          "type": "object"
+        },
+        "conversationContext": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "escalated": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "employeeName",
+        "employeeId",
+        "department",
+        "question",
+        "aiResponse",
+        "language",
+        "category",
+        "status",
+        "feedback",
+        "date",
+        "conversationContext",
+        "escalated",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FeedbackEscalation": {
+      "title": "FeedbackEscalation",
+      "description": "Interaction collection storing employee feedback on AI policy answers.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "queryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "aiAnswer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6000
+        },
+        "feedbackType": {
+          "type": "string",
+          "enum": ["Inaccurate", "Outdated Policy", "Incomplete", "Language Issue"]
+        },
+        "retrievedSource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["Pending Review", "Reviewed", "Flagged", "Ticket Created"]
+        },
+        "internalNotes": {
+          "type": "array"
+        },
+        "linkedTicketId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "queryId",
+        "employeeName",
+        "question",
+        "aiAnswer",
+        "feedbackType",
+        "retrievedSource",
+        "date",
+        "reviewStatus",
+        "internalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notifications scoped to an authenticated user or HR admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientScope": {
+          "type": "string",
+          "enum": ["employee", "admin", "all"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "timestamp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["info", "success", "warning"]
+        },
+        "linkTo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "recipientUid",
+        "recipientScope",
+        "title",
+        "message",
+        "timestamp",
+        "read",
+        "type",
+        "linkTo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only governance and security audit log entry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "user": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "module": {
+          "type": "string",
+          "enum": ["Documents", "Approvals", "Tickets", "Users", "Roles", "AI Config", "Auth"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "timestamp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "ipAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "result": {
+          "type": "string",
+          "enum": ["Success", "Failed", "Denied"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "actorUid",
+        "user",
+        "role",
+        "action",
+        "module",
+        "description",
+        "timestamp",
+        "ipAddress",
+        "result",
+        "createdAt"
+      ]
+    },
+    "WorkspaceSettings": {
+      "title": "WorkspaceSettings",
+      "description": "Admin-managed AI retrieval configuration and RBAC permission matrix.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "enum": ["ai_config", "role_permissions"]
+        },
+        "data": {
+          "type": "object"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["key", "data", "updatedByUid", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and personal preferences. PII-isolated to owner or verified HR Admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted admin role registry for server-side Firestore rule RBAC."
+    },
+    "/documents/{docId}": {
+      "schema": { "$ref": "#/entities/HRDocument" },
+      "description": "Company HR policy documents. Employees can read PUBLISHED policies; admins manage full lifecycle."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/ChatConversation" },
+      "description": "Private employee AI HR Assistant conversations owned by ownerUid."
+    },
+    "/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/HRTicket" },
+      "description": "Employee HR support tickets scoped to ownerUid and HR admins."
+    },
+    "/queries/{queryId}": {
+      "schema": { "$ref": "#/entities/EmployeeQueryLog" },
+      "description": "Employee policy query logs for audit and HR analytics."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackEscalation" },
+      "description": "Employee feedback and escalation records on AI answers."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "In-app notifications scoped to recipientUid or HR admins."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable append-only audit logs readable only by HR admins."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSettings" },
+      "description": "Admin-managed workspace AI configuration and role permissions."
+    }
+  }
+}

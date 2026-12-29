@@ -89,7 +89,12 @@ export const EmployeeLayout: React.FC = () => {
         onClick={() => navigate('/employee/profile')}
         className="rounded-full"
       >
-        <UserAvatar name={currentUser.name} color={currentUser.avatarColor} size={34} />
+        <UserAvatar
+          name={currentUser.name}
+          photoURL={currentUser.photoURL}
+          color={currentUser.avatarColor}
+          size={34}
+        />
       </button>
     </div>
   ) : (
@@ -118,7 +123,12 @@ export const EmployeeLayout: React.FC = () => {
           }}
           className="flex items-center gap-2.5 min-w-0 text-left group"
         >
-          <UserAvatar name={currentUser.name} color={currentUser.avatarColor} size={34} />
+          <UserAvatar
+            name={currentUser.name}
+            photoURL={currentUser.photoURL}
+            color={currentUser.avatarColor}
+            size={34}
+          />
           <div className="min-w-0">
             <p className="text-[13px] font-semibold text-[#101410] truncate group-hover:text-[#08482D]">
               {currentUser.name}
@@ -129,9 +139,9 @@ export const EmployeeLayout: React.FC = () => {
         <button
           type="button"
           aria-label="Logout"
-          onClick={() => {
+          onClick={async () => {
             setMobileOpen(false);
-            logout();
+            await logout();
             navigate('/login');
           }}
           className="w-10 h-10 rounded-full text-[#5E5E61] hover:bg-[#FCEAEA] hover:text-[#C74646] transition-colors inline-flex items-center justify-center shrink-0"

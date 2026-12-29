@@ -73,7 +73,12 @@ export const EmployeeProfilePage: React.FC = () => {
         {/* Verified Read-Only Employment Details */}
         <section className="lg:col-span-7 bg-white border border-[#E3E9DD] rounded-[16px] p-5 sm:p-6 min-w-0">
           <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3.5 sm:gap-4 pb-5 mb-5 border-b border-[#EFF3EB]">
-            <UserAvatar name={currentUser.name} color={currentUser.avatarColor} size={64} />
+            <UserAvatar
+              name={currentUser.name}
+              photoURL={currentUser.photoURL}
+              color={currentUser.avatarColor}
+              size={64}
+            />
             <div className="min-w-0">
               <h2 className="font-display font-bold text-heading-lg text-[#101410]">
                 {currentUser.name}
