@@ -233,7 +233,7 @@ export const UploadDocumentPage: React.FC = () => {
                     ? 'bg-[#08482D] text-white'
                     : idx === 0
                     ? 'bg-[#DAE7C7] text-[#08482D]'
-                    : 'bg-[#F2F4EF] text-[#5E5E61]'
+                    : 'bg-[#F2F6EC] text-[#5E5E61]'
                 }`}
               >
                 {idx + 1}
@@ -247,11 +247,11 @@ export const UploadDocumentPage: React.FC = () => {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Uploader & Metadata Form */}
         <form
           onSubmit={handleSubmit((vals) => simulateProcessingAndSubmit(vals, false))}
-          className="lg:col-span-8 min-w-0 bg-white border border-[#E3E9DD] rounded-[16px] p-4 sm:p-6 space-y-5"
+          className="lg:col-span-8 min-w-0 bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-6 space-y-5"
           noValidate
         >
           <FileUploader
@@ -381,7 +381,7 @@ export const UploadDocumentPage: React.FC = () => {
             </div>
           )}
 
-          <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5 pt-3 border-t border-[#EFF3EB]">
+          <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5 pt-3 border-t border-[#EDF1E9]">
             <Button
               variant="outlined"
               disabled={isSimulating}
@@ -414,7 +414,7 @@ export const UploadDocumentPage: React.FC = () => {
 
         {/* Right: Simulated Processing & Governance Guardrail */}
         <aside className="lg:col-span-4 min-w-0 space-y-4">
-          <div className="bg-white border border-[#E3E9DD] rounded-[16px] p-4 sm:p-5">
+          <div className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5">
             <h2 className="font-display font-bold text-heading-sm text-[#101410] mb-1">
               Processing Pipeline
             </h2>
@@ -422,7 +422,7 @@ export const UploadDocumentPage: React.FC = () => {
               Simulated RAG ingestion stages (ready for FastAPI worker hooks).
             </p>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {[
                 { label: '1. Text Extraction', status: pipelineState.textExtraction },
                 { label: '2. Semantic Chunking', status: pipelineState.chunking },
@@ -431,9 +431,9 @@ export const UploadDocumentPage: React.FC = () => {
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="p-3 rounded-[11px] bg-[#FAFBF7] border border-[#E3E9DD] flex items-center justify-between gap-2"
+                  className="p-3 rounded-[10px] bg-[#FAFBF7] border border-[#E3E9DD] flex items-center justify-between gap-2"
                 >
-                  <span className="text-[13px] sm:text-[13.5px] font-medium text-[#101410]">
+                  <span className="text-[13px] font-medium text-[#101410]">
                     {item.label}
                   </span>
                   <StatusBadge status={item.status} />
@@ -442,8 +442,8 @@ export const UploadDocumentPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-[#EAF2DF] border border-[#CFE0B9] rounded-[16px] p-4 sm:p-5">
-            <div className="flex items-center gap-2 text-[#08482D] font-semibold text-[14px] mb-2">
+          <div className="bg-[#EAF2DF] border border-[#CFE0B9] rounded-[14px] p-4 sm:p-5">
+            <div className="flex items-center gap-2 text-[#08482D] font-semibold text-sm mb-2">
               <Lock className="w-4 h-4 shrink-0" />
               <span>Pre-Approval Search Isolation</span>
             </div>
@@ -453,14 +453,14 @@ export const UploadDocumentPage: React.FC = () => {
               approves and publishes them in the Approval Queue.
             </p>
             {createdDocId && (
-              <div className="mt-3 pt-3 border-t border-[#C4D8AC] flex items-center gap-2 text-[13px] font-semibold text-[#08482D]">
+              <div className="mt-3 pt-3 border-t border-[#CFE0B9] flex items-center gap-2 text-[13px] font-semibold text-[#08482D]">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Document queued securely for review</span>
               </div>
             )}
           </div>
 
-          <div className="bg-white border border-[#E3E9DD] rounded-[16px] p-4 sm:p-5 flex items-start gap-3">
+          <div className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5 flex items-start gap-3">
             <ShieldCheck className="w-5 h-5 text-[#08482D] shrink-0 mt-0.5" />
             <p className="text-[12.5px] text-[#5E5E61] leading-relaxed break-anywhere">
               Tip: Select any local <code>.pdf</code>, <code>.docx</code>, or <code>.txt</code>{' '}

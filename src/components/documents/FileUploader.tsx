@@ -95,33 +95,33 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
               inputRef.current?.click();
             }
           }}
-          className={`border-2 border-dashed rounded-[14px] p-5 sm:p-8 text-center cursor-pointer transition-colors ${
+          className={`border-2 border-dashed rounded-[14px] p-5 sm:p-8 text-center cursor-pointer transition-colors duration-150 ${
             dragging
               ? 'border-[#08482D] bg-[#EAF2DF]'
-              : 'border-[#CFD9C6] bg-[#FAFBF7] hover:border-[#08482D] hover:bg-[#F3F8EB]'
+              : 'border-[#CFD9C6] bg-[#FAFBF7] hover:border-[#08482D] hover:bg-[#F2F6EC]'
           }`}
         >
-          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#DAE7C7] text-[#08482D] mx-auto flex items-center justify-center mb-3">
-            <UploadCloud className="w-5 h-5 sm:w-6 sm:h-6" />
+          <div className="w-11 h-11 rounded-[12px] bg-[#DAE7C7] text-[#08482D] mx-auto flex items-center justify-center mb-3">
+            <UploadCloud className="w-5 h-5" />
           </div>
-          <p className="text-[14px] sm:text-[15px] font-semibold text-[#101410]">
+          <p className="text-sm font-semibold text-[#101410]">
             Drop your HR policy document here, or <span className="text-[#08482D] underline">browse files</span>
           </p>
-          <p className="text-[12.5px] sm:text-[13px] text-[#5E5E61] mt-1">
+          <p className="text-[13px] text-[#6F7570] mt-1">
             Supports PDF, DOCX, and TXT up to 15 MB
           </p>
         </div>
       ) : (
-        <div className="border border-[#D4E2C2] bg-[#F7FAF2] rounded-[14px] p-3.5 sm:p-4 flex items-center justify-between gap-3">
+        <div className="border border-[#CFE0B9] bg-[#FAFBF7] rounded-[14px] p-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#DAE7C7] text-[#08482D] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-[10px] bg-[#EAF2DF] text-[#08482D] flex items-center justify-center shrink-0">
               <FileText className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-[14px] font-semibold text-[#101410] truncate">
+              <p className="text-sm font-semibold text-[#101410] truncate">
                 {selectedFile.name}
               </p>
-              <p className="text-[12.5px] text-[#5E5E61] tabular-nums">
+              <p className="text-xs text-[#6F7570] tabular-nums">
                 {selectedFile.extension} · {selectedFile.sizeLabel}
               </p>
             </div>
@@ -130,7 +130,7 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
             type="button"
             onClick={() => onSelectFile(null)}
             aria-label="Remove selected file"
-            className="w-9 h-9 rounded-full flex items-center justify-center text-[#5E5E61] hover:bg-white hover:text-[#C74646] transition-colors shrink-0"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-[#5E5E61] hover:bg-[#FCEAEA] hover:text-[#C74646] transition-colors duration-150 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -145,7 +145,7 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
       )}
 
       {isDuplicate && (
-        <div className="mt-2.5 rounded-[11px] border border-[#F2DFB5] bg-[#FDF4E3] px-3.5 py-2.5 text-[13px] text-[#8F6214] flex items-start gap-2 break-anywhere">
+        <div className="mt-2.5 rounded-[12px] border border-[#F0DCB3] bg-[#FDF4E3] px-3.5 py-2.5 text-[13px] text-[#9A6B16] flex items-start gap-2 break-anywhere">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C58A24]" />
           <span>
             A document named <strong>{selectedFile?.name}</strong> already exists in the Knowledge Base. Increment the version number below if this is a policy revision.

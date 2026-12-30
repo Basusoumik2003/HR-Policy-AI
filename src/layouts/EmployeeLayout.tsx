@@ -169,7 +169,7 @@ export const EmployeeLayout: React.FC = () => {
           portalLabel="Employee Portal"
           onOpenMobileMenu={() => setMobileOpen(true)}
         />
-        <main className="flex-1 page-content p-4 sm:p-6 lg:p-8 max-w-[1360px] mx-auto">
+        <main className="flex-1 page-content p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto">
           <Outlet />
         </main>
       </div>

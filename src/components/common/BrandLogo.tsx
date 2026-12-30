@@ -18,8 +18,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     <div className="inline-flex items-center gap-2 sm:gap-2.5 select-none min-w-0 max-w-full">
       <div
         className={`${
-          isSmall ? 'w-8 h-8 rounded-lg' : 'w-8 h-8 sm:w-9 sm:h-9 rounded-xl'
-        } bg-[#F7FAF7] border border-[#DCE6D2] grid place-items-center shrink-0`}
+          isSmall ? 'w-8 h-8 rounded-[8px]' : 'w-8 h-8 sm:w-9 sm:h-9 rounded-[10px]'
+        } bg-[#F7FAF7] border border-[#E3E9DD] grid place-items-center shrink-0`}
         aria-hidden="true"
       >
         <svg

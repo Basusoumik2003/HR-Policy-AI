@@ -43,31 +43,29 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-[#F5F8EF]/95 backdrop-blur-sm border-b border-[#E3E9DD] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3">
+    <header className="sticky top-0 z-30 h-16 bg-[#F5F8EF]/95 backdrop-blur-sm border-b border-[#E3E9DD] px-4 sm:px-6 flex items-center justify-between gap-2 sm:gap-3">
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Open navigation menu"
-          className="lg:hidden w-10 h-10 rounded-full bg-white border border-[#E3E9DD] inline-flex items-center justify-center text-[#101410] hover:border-[#08482D] shrink-0"
+          className="lg:hidden w-10 h-10 rounded-full bg-white border border-[#E3E9DD] inline-flex items-center justify-center text-[#101410] hover:border-[#CFD9C6] hover:bg-[#FAFBF7] transition-colors duration-150 shrink-0"
         >
           <Menu className="w-[18px] h-[18px]" />
         </button>
 
-        {/* Compact brand logo shown on mobile/tablet when sidebar is hidden */}
         <div className="lg:hidden min-w-0">
           <BrandLogo size="sm" />
         </div>
 
-        {/* Desktop portal context */}
-        <div className="hidden lg:flex items-center gap-2 text-[13.5px] text-[#5E5E61] truncate">
+        <div className="hidden lg:flex items-center gap-2 text-[13px] text-[#5E5E61] truncate">
           <span className="font-semibold text-[#08482D] whitespace-nowrap">{portalLabel}</span>
-          <span aria-hidden="true">·</span>
+          <span aria-hidden="true" className="text-[#9AA396]">·</span>
           <span className="truncate">{currentUser.department}</span>
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <div className="flex items-center gap-2 shrink-0">
         <div className="hidden md:block">
           <RoleSwitcher />
         </div>
@@ -83,7 +81,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             onClick={() => setMenuOpen((o) => !o)}
             aria-label={`Account menu for ${currentUser.name}`}
             aria-expanded={menuOpen}
-            className="inline-flex items-center gap-2 p-1 sm:pl-1.5 sm:pr-2.5 rounded-full bg-white border border-[#E3E9DD] hover:border-[#08482D] transition-colors min-h-[40px]"
+            className="inline-flex items-center gap-2 p-1 sm:pl-1.5 sm:pr-2.5 rounded-full bg-white border border-[#E3E9DD] hover:border-[#CFD9C6] hover:bg-[#FAFBF7] transition-colors duration-150 min-h-[40px]"
           >
             <UserAvatar
               name={currentUser.name}
@@ -95,20 +93,20 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               <p className="text-[13px] font-semibold text-[#101410] whitespace-nowrap">
                 {currentUser.name}
               </p>
-              <p className="text-[11px] text-[#5E5E61] whitespace-nowrap">
+              <p className="text-[11px] text-[#6F7570] whitespace-nowrap">
                 {formatRoleLabel(currentRole)}
               </p>
             </div>
-            <ChevronDown className="w-3.5 h-3.5 text-[#5E5E61] hidden sm:block" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#6F7570] hidden sm:block" />
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-24px)] bg-white border border-[#E3E9DD] rounded-[14px] p-1.5 z-50 shadow-sm">
-              <div className="px-3 py-2 border-b border-[#EFF3EB] mb-1">
+            <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-24px)] bg-white border border-[#E3E9DD] rounded-[14px] p-1.5 z-50 shadow-[0_12px_32px_rgba(16,20,16,0.1)]">
+              <div className="px-3 py-2 border-b border-[#EDF1E9] mb-1">
                 <p className="text-[13px] font-semibold text-[#101410] truncate">
                   {currentUser.name}
                 </p>
-                <p className="text-[12px] text-[#5E5E61] truncate">{currentUser.email}</p>
+                <p className="text-xs text-[#6F7570] truncate">{currentUser.email}</p>
               </div>
               {portalScope === 'employee' && (
                 <button
@@ -117,7 +115,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                     setMenuOpen(false);
                     navigate('/employee/profile');
                   }}
-                  className="w-full text-left px-3 py-2.5 rounded-[9px] text-[13px] font-medium text-[#101410] hover:bg-[#F5F8EF] flex items-center gap-2"
+                  className="w-full text-left px-3 py-2 rounded-[9px] text-[13px] font-medium text-[#101410] hover:bg-[#F2F6EC] transition-colors duration-150 flex items-center gap-2"
                 >
                   <User className="w-4 h-4 text-[#08482D]" />
                   My Profile
@@ -129,7 +127,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                   setMenuOpen(false);
                   resetDemoData();
                 }}
-                className="w-full text-left px-3 py-2.5 rounded-[9px] text-[13px] font-medium text-[#5E5E61] hover:bg-[#F5F8EF] hover:text-[#101410] flex items-center gap-2"
+                className="w-full text-left px-3 py-2 rounded-[9px] text-[13px] font-medium text-[#5E5E61] hover:bg-[#F2F6EC] hover:text-[#101410] transition-colors duration-150 flex items-center gap-2"
               >
                 <RotateCcw className="w-4 h-4" />
                 Refresh Workspace
@@ -141,7 +139,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                   await logout();
                   navigate('/login');
                 }}
-                className="w-full text-left px-3 py-2.5 rounded-[9px] text-[13px] font-medium text-[#C74646] hover:bg-[#FCEAEA] flex items-center gap-2"
+                className="w-full text-left px-3 py-2 rounded-[9px] text-[13px] font-medium text-[#C74646] hover:bg-[#FCEAEA] transition-colors duration-150 flex items-center gap-2"
               >
                 <LogOut className="w-4 h-4" />
                 Sign out

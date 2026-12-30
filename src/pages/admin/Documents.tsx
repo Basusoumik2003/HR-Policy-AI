@@ -11,6 +11,7 @@ import {
   Cpu,
   Eye,
   FileStack,
+  FolderKanban,
   History,
   Pencil,
   Plus,
@@ -222,7 +223,7 @@ export const AdminDocumentsPage: React.FC = () => {
             title="View Document"
             aria-label={`View ${doc.name}`}
             onClick={() => navigate(`/admin/documents/${doc.id}`)}
-            className="p-1.5 rounded-lg text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D]"
+            className="w-8 h-8 rounded-[8px] text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D] inline-flex items-center justify-center transition-colors duration-150"
           >
             <Eye className="w-4 h-4" />
           </button>
@@ -231,7 +232,7 @@ export const AdminDocumentsPage: React.FC = () => {
             title="Edit Metadata"
             aria-label={`Edit ${doc.name}`}
             onClick={() => openEdit(doc)}
-            className="p-1.5 rounded-lg text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D]"
+            className="w-8 h-8 rounded-[8px] text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D] inline-flex items-center justify-center transition-colors duration-150"
           >
             <Pencil className="w-4 h-4" />
           </button>
@@ -240,7 +241,7 @@ export const AdminDocumentsPage: React.FC = () => {
             title="View Versions"
             aria-label={`Versions for ${doc.name}`}
             onClick={() => setVersionsTarget(doc)}
-            className="p-1.5 rounded-lg text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D]"
+            className="w-8 h-8 rounded-[8px] text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D] inline-flex items-center justify-center transition-colors duration-150"
           >
             <History className="w-4 h-4" />
           </button>
@@ -250,7 +251,7 @@ export const AdminDocumentsPage: React.FC = () => {
               title="Submit for Approval"
               aria-label={`Submit ${doc.name} for approval`}
               onClick={() => submitDocumentForApproval(doc.id)}
-              className="p-1.5 rounded-lg text-[#08482D] hover:bg-[#DAE7C7]"
+              className="w-8 h-8 rounded-[8px] text-[#08482D] hover:bg-[#DAE7C7] inline-flex items-center justify-center transition-colors duration-150"
             >
               <Send className="w-4 h-4" />
             </button>
@@ -261,7 +262,7 @@ export const AdminDocumentsPage: React.FC = () => {
               title="Archive"
               aria-label={`Archive ${doc.name}`}
               onClick={() => archiveDocument(doc.id)}
-              className="p-1.5 rounded-lg text-[#5E5E61] hover:bg-[#FDF4E3] hover:text-[#C58A24]"
+              className="w-8 h-8 rounded-[8px] text-[#5E5E61] hover:bg-[#FDF4E3] hover:text-[#9A6B16] inline-flex items-center justify-center transition-colors duration-150"
             >
               <Archive className="w-4 h-4" />
             </button>
@@ -271,7 +272,7 @@ export const AdminDocumentsPage: React.FC = () => {
             title="Delete"
             aria-label={`Delete ${doc.name}`}
             onClick={() => setDeleteTarget(doc)}
-            className="p-1.5 rounded-lg text-[#5E5E61] hover:bg-[#FCEAEA] hover:text-[#C74646]"
+            className="w-8 h-8 rounded-[8px] text-[#5E5E61] hover:bg-[#FCEAEA] hover:text-[#C74646] inline-flex items-center justify-center transition-colors duration-150"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -283,9 +284,9 @@ export const AdminDocumentsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Knowledge Base"
-        subtitle="Manage and maintain your company's HR policy documents."
-        breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'Knowledge Base' }]}
+        title="Docs Management"
+        subtitle="Manage all policy documents, categories, and processing jobs in one place."
+        breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'Docs Management' }]}
         actions={
           <Button
             variant="contained"
@@ -298,26 +299,40 @@ export const AdminDocumentsPage: React.FC = () => {
         }
       />
 
-      {/* View Switcher Tabs matching Sidebar Knowledge items */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible">
+      {/* Unified Docs Management Tabs */}
+      <div
+        role="tablist"
+        aria-label="Docs Management sections"
+        className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible"
+      >
         {[
-          { key: 'all', label: 'All Documents' },
-          { key: 'categories', label: 'Document Categories' },
-          { key: 'jobs', label: 'Processing Jobs' },
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setSearchParams(tab.key === 'all' ? {} : { view: tab.key })}
-            className={`px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors min-h-[38px] ${
-              activeView === tab.key
-                ? 'bg-[#08482D] text-white'
-                : 'bg-white border border-[#E3E9DD] text-[#5E5E61] hover:text-[#101410]'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+          { key: 'all', label: 'All Documents', icon: <FileStack className="w-4 h-4 shrink-0" /> },
+          {
+            key: 'categories',
+            label: 'Document Categories',
+            icon: <FolderKanban className="w-4 h-4 shrink-0" />,
+          },
+          { key: 'jobs', label: 'Processing Jobs', icon: <Cpu className="w-4 h-4 shrink-0" /> },
+        ].map((tab) => {
+          const isActive = activeView === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setSearchParams(tab.key === 'all' ? {} : { view: tab.key })}
+              className={`inline-flex items-center gap-2 h-10 px-4 rounded-full text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                isActive
+                  ? 'bg-[#08482D] text-white'
+                  : 'bg-white border border-[#E3E9DD] text-[#5E5E61] hover:text-[#101410] hover:border-[#CFD9C6]'
+              }`}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* 5 Summary Cards */}
@@ -362,7 +377,7 @@ export const AdminDocumentsPage: React.FC = () => {
             return (
               <div
                 key={cat}
-                className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5 flex flex-col justify-between"
+                className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5 flex flex-col justify-between transition-all duration-200 hover:border-[#CFD9C6] hover:shadow-[0_6px_18px_rgba(8,72,45,0.06)]"
               >
                 <div>
                   <h3 className="font-display font-bold text-heading-sm text-[#101410]">{cat}</h3>
@@ -370,7 +385,7 @@ export const AdminDocumentsPage: React.FC = () => {
                     {items.length} total documents · {published} published
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#EFF3EB] flex justify-end">
+                <div className="mt-4 pt-3 border-t border-[#EDF1E9] flex justify-end">
                   <Button
                     size="small"
                     variant="outlined"
@@ -392,7 +407,7 @@ export const AdminDocumentsPage: React.FC = () => {
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#FAFBF7] border-b border-[#E3E9DD] text-[12px] text-[#5E5E61]">
+                <tr className="bg-[#FAFBF7] border-b border-[#E3E9DD] text-xs uppercase tracking-[0.03em] text-[#5E5E61]">
                   <th className="px-4 py-3 font-semibold">Document</th>
                   <th className="px-4 py-3 font-semibold">Text Extraction</th>
                   <th className="px-4 py-3 font-semibold">Chunking</th>
@@ -401,9 +416,9 @@ export const AdminDocumentsPage: React.FC = () => {
                   <th className="px-4 py-3 font-semibold text-right">Chunks</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E3E9DD] text-[13.5px]">
+              <tbody className="divide-y divide-[#EDF1E9] text-sm">
                 {documents.map((d) => (
-                  <tr key={d.id} className="hover:bg-[#FAFBF7]">
+                  <tr key={d.id} className="hover:bg-[#FAFBF7] transition-colors duration-150">
                     <td className="px-4 py-3.5 font-semibold text-[#101410]">{d.name}</td>
                     <td className="px-4 py-3.5">
                       <StatusBadge status={d.processing.textExtraction} />
@@ -495,7 +510,7 @@ export const AdminDocumentsPage: React.FC = () => {
                 { label: 'Archived', value: 'ARCHIVED' },
               ]}
             />
-            <label className="flex items-center justify-between sm:justify-start gap-2 min-h-[42px] px-3 rounded-[11px] bg-white border border-[#E3E9DD] text-[12.5px] text-[#5E5E61] w-full lg:w-auto">
+            <label className="control-field flex items-center justify-between sm:justify-start gap-2 px-3 text-[13px] text-[#5E5E61] w-full lg:w-auto">
               <span className="shrink-0">Uploaded ≥</span>
               <input
                 type="date"
@@ -504,7 +519,7 @@ export const AdminDocumentsPage: React.FC = () => {
                 className="bg-transparent text-[#101410] focus:outline-none tabular-nums min-w-0"
               />
             </label>
-            <label className="flex items-center justify-between sm:justify-start gap-2 min-h-[42px] px-3 rounded-[11px] bg-white border border-[#E3E9DD] text-[12.5px] text-[#5E5E61] w-full lg:w-auto">
+            <label className="control-field flex items-center justify-between sm:justify-start gap-2 px-3 text-[13px] text-[#5E5E61] w-full lg:w-auto">
               <span className="shrink-0">Effective ≥</span>
               <input
                 type="date"
@@ -566,7 +581,7 @@ export const AdminDocumentsPage: React.FC = () => {
                   </div>
 
                   {isExpanded && (
-                    <dl className="pt-3 border-t border-[#EFF3EB] grid grid-cols-2 gap-2.5 text-[12.5px]">
+                    <dl className="pt-3 border-t border-[#EDF1E9] grid grid-cols-2 gap-2.5 text-[12.5px]">
                       <div>
                         <dt className="text-[#5E5E61]">Format</dt>
                         <dd className="font-medium text-[#101410] mt-0.5">
@@ -709,7 +724,7 @@ export const AdminDocumentsPage: React.FC = () => {
                   Version {v.version}
                 </p>
                 <p className="text-[13px] text-[#5E5E61] mt-0.5 break-anywhere">{v.notes}</p>
-                <p className="text-[12px] text-[#7A807A] mt-1">
+                <p className="text-[12px] text-[#6F7570] mt-1">
                   Uploaded by {v.uploadedBy} on {formatDate(v.uploadedDate)}
                 </p>
               </div>

@@ -2,9 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import {
   CheckSquare,
-  Cpu,
   FileStack,
-  FolderKanban,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
@@ -50,7 +48,7 @@ export const AdminLayout: React.FC = () => {
       title: 'KNOWLEDGE MANAGEMENT',
       items: [
         {
-          label: 'All Documents',
+          label: 'Docs Management',
           to: '/admin/documents',
           icon: <FileStack className="w-[18px] h-[18px]" />,
           end: true,
@@ -61,20 +59,10 @@ export const AdminLayout: React.FC = () => {
           icon: <UploadCloud className="w-[18px] h-[18px]" />,
         },
         {
-          label: 'Document Categories',
-          to: '/admin/documents?view=categories',
-          icon: <FolderKanban className="w-[18px] h-[18px]" />,
-        },
-        {
           label: 'Approval Queue',
           to: '/admin/approvals',
           icon: <CheckSquare className="w-[18px] h-[18px]" />,
           badge: pendingApprovals,
-        },
-        {
-          label: 'Processing Jobs',
-          to: '/admin/documents?view=jobs',
-          icon: <Cpu className="w-[18px] h-[18px]" />,
         },
       ],
     },
@@ -189,7 +177,7 @@ export const AdminLayout: React.FC = () => {
           portalLabel={currentRole === 'super_admin' ? 'Super Admin Console' : 'HR Admin Console'}
           onOpenMobileMenu={() => setMobileOpen(true)}
         />
-        <main className="flex-1 page-content p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto">
+        <main className="flex-1 page-content p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto">
           <Outlet />
         </main>
       </div>

@@ -71,8 +71,8 @@ export const EmployeeProfilePage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Verified Read-Only Employment Details */}
-        <section className="lg:col-span-7 bg-white border border-[#E3E9DD] rounded-[16px] p-5 sm:p-6 min-w-0">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3.5 sm:gap-4 pb-5 mb-5 border-b border-[#EFF3EB]">
+        <section className="lg:col-span-7 bg-white border border-[#E3E9DD] rounded-[14px] p-5 sm:p-6 min-w-0">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3.5 sm:gap-4 pb-5 mb-5 border-b border-[#EDF1E9]">
             <UserAvatar
               name={currentUser.name}
               photoURL={currentUser.photoURL}
@@ -109,7 +109,7 @@ export const EmployeeProfilePage: React.FC = () => {
         </section>
 
         {/* Editable Personal Preferences */}
-        <section className="lg:col-span-5 bg-white border border-[#E3E9DD] rounded-[16px] p-5 sm:p-6 min-w-0">
+        <section className="lg:col-span-5 bg-white border border-[#E3E9DD] rounded-[14px] p-5 sm:p-6 min-w-0">
           <h2 className="font-display font-bold text-heading-md text-[#101410]">
             Personal Preferences
           </h2>
@@ -193,7 +193,7 @@ export const EmployeeProfilePage: React.FC = () => {
               variant="contained"
               fullWidth
               disabled={!isDirty}
-              sx={{ mt: 2, minHeight: 48 }}
+              sx={{ mt: 2, minHeight: 42 }}
             >
               Save Preferences
             </Button>

@@ -29,7 +29,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="h-8 px-2.5 rounded-full border border-[#E3E9DD] bg-white text-[#101410] inline-flex items-center gap-1 disabled:opacity-40 hover:border-[#08482D] transition-colors"
+          className="h-9 sm:h-8 px-3 rounded-full border border-[#E3E9DD] bg-white text-[#101410] font-medium inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed hover:border-[#08482D] hover:bg-[#EDF3E4] hover:text-[#08482D] transition-colors duration-150"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
           Prev
@@ -41,7 +41,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           type="button"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="h-8 px-2.5 rounded-full border border-[#E3E9DD] bg-white text-[#101410] inline-flex items-center gap-1 disabled:opacity-40 hover:border-[#08482D] transition-colors"
+          className="h-9 sm:h-8 px-3 rounded-full border border-[#E3E9DD] bg-white text-[#101410] font-medium inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed hover:border-[#08482D] hover:bg-[#EDF3E4] hover:text-[#08482D] transition-colors duration-150"
         >
           Next
           <ChevronRight className="w-3.5 h-3.5" />

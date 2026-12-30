@@ -91,7 +91,7 @@ export const DocumentDetailsPage: React.FC = () => {
             </div>
 
             {doc.rejectionReason && (
-              <div className="p-3 rounded-xl bg-[#FCEAEA] border border-[#F3C7C7] text-[13px] text-[#9E2E2E] break-anywhere">
+              <div className="p-3 rounded-[10px] bg-[#FCEAEA] border border-[#F2C7C7] text-[13px] text-[#9E2E2E] break-anywhere">
                 <strong>Rejection Reason:</strong> {doc.rejectionReason}
               </div>
             )}
@@ -127,7 +127,7 @@ export const DocumentDetailsPage: React.FC = () => {
               </div>
             </dl>
 
-            <div className="pt-2 border-t border-[#EFF3EB] text-[12.5px] text-[#5E5E61] break-anywhere">
+            <div className="pt-2 border-t border-[#EDF1E9] text-[12.5px] text-[#5E5E61] break-anywhere">
               Tags: <span className="text-[#101410] font-medium">{doc.tags.join(' · ')}</span>
             </div>
           </section>
@@ -151,7 +151,7 @@ export const DocumentDetailsPage: React.FC = () => {
                   <StatusBadge status={row.val} />
                 </div>
               ))}
-              <p className="text-[12px] text-[#5E5E61] pt-2 border-t border-[#EFF3EB] tabular-nums">
+              <p className="text-xs text-[#6F7570] pt-2 border-t border-[#EDF1E9] tabular-nums">
                 Indexed chunks: <strong>{doc.processing.chunksCount}</strong>
               </p>
             </div>
@@ -168,7 +168,7 @@ export const DocumentDetailsPage: React.FC = () => {
                 {doc.approvalHistory.map((item) => (
                   <div
                     key={item.id}
-                    className="text-[13px] border-b border-[#EFF3EB] pb-2.5 last:border-b-0 last:pb-0"
+                    className="text-[13px] border-b border-[#EDF1E9] pb-2.5 last:border-b-0 last:pb-0"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span className="font-semibold text-[#101410]">

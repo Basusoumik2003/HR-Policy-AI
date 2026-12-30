@@ -235,10 +235,10 @@ export const AIAssistantPage: React.FC = () => {
 
   const renderThreadsList = (isDrawer: boolean) => (
     <div className="flex flex-col h-full bg-[#FAFBF7]">
-      <div className="px-3.5 py-3 border-b border-[#EFF3EB] flex items-center justify-between gap-2">
+      <div className="px-3.5 py-3 border-b border-[#EDF1E9] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="text-[13px] font-semibold text-[#101410]">Recent Threads</span>
-          <span className="text-[11.5px] text-[#5E5E61] tabular-nums bg-[#EAF2DF] px-2 py-0.5 rounded-full">
+          <span className="text-xs text-[#5E5E61] tabular-nums bg-[#EAF2DF] px-2 py-0.5 rounded-full">
             {conversations.length}
           </span>
         </div>
@@ -255,7 +255,7 @@ export const AIAssistantPage: React.FC = () => {
       </div>
 
       {isDrawer && (
-        <div className="p-2.5 border-b border-[#EFF3EB]">
+        <div className="p-2.5 border-b border-[#EDF1E9]">
           <Button
             variant="contained"
             fullWidth
@@ -295,7 +295,7 @@ export const AIAssistantPage: React.FC = () => {
   );
 
   return (
-    <div className="flex flex-col chat-viewport min-h-[460px] bg-white border border-[#E3E9DD] rounded-[16px] overflow-hidden">
+    <div className="flex flex-col chat-viewport min-h-[460px] bg-white border border-[#E3E9DD] rounded-[14px] overflow-hidden">
       {/* Top Chat Toolbar */}
       <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-[#E3E9DD] bg-[#FAFBF7] flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
@@ -304,7 +304,7 @@ export const AIAssistantPage: React.FC = () => {
             type="button"
             onClick={() => setShowHistoryPane((v) => !v)}
             aria-label="Toggle recent conversations panel"
-            className="hidden md:inline-flex w-10 h-10 items-center justify-center rounded-lg border border-[#E3E9DD] bg-white text-[#5E5E61] hover:text-[#08482D] hover:border-[#08482D] transition-colors shrink-0"
+            className="hidden md:inline-flex w-9 h-9 items-center justify-center rounded-[10px] border border-[#E3E9DD] bg-white text-[#5E5E61] hover:text-[#08482D] hover:border-[#CFD9C6] hover:bg-[#EDF3E4] transition-colors duration-150 shrink-0"
           >
             <PanelLeft className="w-4 h-4" />
           </button>
@@ -461,13 +461,13 @@ export const AIAssistantPage: React.FC = () => {
                 onChange={(e) => setInput(e.target.value)}
                 disabled={isTyping}
                 placeholder={`Ask an HR policy question (${language})...`}
-                className="flex-1 min-w-0 h-11 sm:h-11 px-4 rounded-full bg-[#F5F8EF] border border-[#CFD9C6] focus:border-[#08482D] focus:bg-white text-[14px] text-[#101410] placeholder:text-[#70756F] focus:outline-none transition-colors"
+                className="flex-1 min-w-0 h-11 px-4 rounded-full bg-[#F5F8EF] border border-[#CFD9C6] focus:border-[#08482D] focus:bg-white focus:ring-2 focus:ring-[#08482D]/10 text-sm text-[#101410] placeholder:text-[#6F7570] focus:outline-none transition-all duration-150"
               />
               <button
                 type="submit"
                 aria-label="Send message"
                 disabled={isTyping || !input.trim()}
-                className="h-11 min-w-[44px] px-4 sm:px-5 rounded-full bg-[#08482D] hover:bg-[#0A5B39] disabled:opacity-45 text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors shrink-0"
+                className="h-11 min-w-[44px] px-4 sm:px-5 rounded-full bg-[#08482D] hover:bg-[#0A5B39] active:scale-[0.985] disabled:opacity-45 disabled:cursor-not-allowed text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-all duration-150 shrink-0"
               >
                 <span className="hidden sm:inline">Send</span>
                 <Send className="w-4 h-4" />

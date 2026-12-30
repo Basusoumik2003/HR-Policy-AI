@@ -112,7 +112,7 @@ export const AdminDashboard: React.FC = () => {
       </section>
 
       {/* Row 1 Charts: Daily Volume + Questions by Category */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <section className="lg:col-span-7 min-w-0 bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5">
           <div className="mb-4">
             <h2 className="font-display font-bold text-heading-sm text-[#101410]">
@@ -216,7 +216,7 @@ export const AdminDashboard: React.FC = () => {
       </div>
 
       {/* Row 2 Charts: Ticket Trends + AI Feedback + Document Processing Status */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
         <section className="md:col-span-2 lg:col-span-5 min-w-0 bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5">
           <div className="mb-4">
             <h2 className="font-display font-bold text-heading-sm text-[#101410]">
@@ -354,7 +354,7 @@ export const AdminDashboard: React.FC = () => {
       </div>
 
       {/* Operational Feeds */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Pending Document Approvals */}
         <section className="min-w-0 bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -374,13 +374,13 @@ export const AdminDashboard: React.FC = () => {
               All submitted policies have been reviewed.
             </p>
           ) : (
-            <div className="divide-y divide-[#EFF3EB]">
+            <div className="divide-y divide-[#EDF1E9]">
               {pendingApprovals.map((doc) => (
                 <button
                   key={doc.id}
                   type="button"
                   onClick={() => navigate('/admin/approvals', { state: { docId: doc.id } })}
-                  className="w-full text-left py-3 first:pt-0 last:pb-0 hover:bg-[#FAFBF7] px-2 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors"
+                  className="w-full text-left py-3 first:pt-0 last:pb-0 hover:bg-[#F2F6EC] px-2 -mx-2 rounded-[10px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors duration-150"
                 >
                   <div className="min-w-0">
                     <p className="text-[14px] font-semibold text-[#101410] break-anywhere sm:truncate">
@@ -414,7 +414,7 @@ export const AdminDashboard: React.FC = () => {
               View all <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="divide-y divide-[#EFF3EB]">
+          <div className="divide-y divide-[#EDF1E9]">
             {queries.slice(0, 4).map((q) => (
               <div
                 key={q.id}
@@ -450,13 +450,13 @@ export const AdminDashboard: React.FC = () => {
               Manage tickets <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="divide-y divide-[#EFF3EB]">
+          <div className="divide-y divide-[#EDF1E9]">
             {tickets.slice(0, 4).map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => navigate('/admin/tickets', { state: { ticketId: t.id } })}
-                className="w-full text-left py-3 first:pt-0 last:pb-0 hover:bg-[#FAFBF7] px-2 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors"
+                className="w-full text-left py-3 first:pt-0 last:pb-0 hover:bg-[#F2F6EC] px-2 -mx-2 rounded-[10px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors duration-150"
               >
                 <div className="min-w-0">
                   <p className="text-[13.5px] font-semibold text-[#101410] break-anywhere sm:truncate">
@@ -489,7 +489,7 @@ export const AdminDashboard: React.FC = () => {
               Audit logs <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="divide-y divide-[#EFF3EB]">
+          <div className="divide-y divide-[#EDF1E9]">
             {auditLogs.slice(0, 4).map((log) => (
               <div
                 key={log.id}

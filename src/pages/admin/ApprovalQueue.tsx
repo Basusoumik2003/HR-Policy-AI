@@ -156,7 +156,7 @@ export const ApprovalQueuePage: React.FC = () => {
             onRowClick={(d) => setSelectedId(d.id)}
             pageSize={5}
             renderMobileCard={(doc) => (
-              <div className="bg-white border border-[#E3E9DD] rounded-[16px] p-4 space-y-4">
+              <div className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-[#08482D]">
@@ -225,7 +225,7 @@ export const ApprovalQueuePage: React.FC = () => {
                       startIcon={<XCircle className="w-4 h-4" />}
                       onClick={() => openRejectFor(doc)}
                       sx={{
-                        borderColor: '#F3C7C7',
+                        borderColor: '#F2C7C7',
                         color: '#C74646',
                         '&:hover': { borderColor: '#C74646', backgroundColor: '#FCEAEA' },
                       }}
@@ -255,7 +255,7 @@ export const ApprovalQueuePage: React.FC = () => {
               </div>
 
               {/* Right Panel: Metadata, Processing & Decision Controls */}
-              <div className="lg:col-span-5 min-w-0 bg-white border border-[#E3E9DD] rounded-[16px] p-5 space-y-5">
+              <div className="lg:col-span-5 min-w-0 bg-white border border-[#E3E9DD] rounded-[14px] p-5 space-y-5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-[12px] font-semibold text-[#08482D] uppercase tracking-wide">
@@ -298,11 +298,11 @@ export const ApprovalQueuePage: React.FC = () => {
                     Processing Status
                   </h3>
                   <div className="grid grid-cols-2 gap-2 text-[12.5px]">
-                    <div className="p-2.5 rounded-lg bg-[#FAFBF7] border border-[#E3E9DD] flex items-center justify-between gap-1.5">
+                    <div className="p-2.5 rounded-[10px] bg-[#FAFBF7] border border-[#E3E9DD] flex items-center justify-between gap-1.5">
                       <span>Extraction</span>
                       <StatusBadge status={selectedDoc.processing.textExtraction} />
                     </div>
-                    <div className="p-2.5 rounded-lg bg-[#FAFBF7] border border-[#E3E9DD] flex items-center justify-between gap-1.5">
+                    <div className="p-2.5 rounded-[10px] bg-[#FAFBF7] border border-[#E3E9DD] flex items-center justify-between gap-1.5">
                       <span>Indexing</span>
                       <StatusBadge status={selectedDoc.processing.vectorIndexing} />
                     </div>
@@ -332,7 +332,7 @@ export const ApprovalQueuePage: React.FC = () => {
                     startIcon={<XCircle className="w-4 h-4" />}
                     onClick={() => openRejectFor(selectedDoc)}
                     sx={{
-                      borderColor: '#F3C7C7',
+                      borderColor: '#F2C7C7',
                       color: '#C74646',
                       '&:hover': { borderColor: '#C74646', backgroundColor: '#FCEAEA' },
                     }}
@@ -377,7 +377,7 @@ export const ApprovalQueuePage: React.FC = () => {
                 startIcon={<XCircle className="w-4 h-4" />}
                 onClick={() => openRejectFor(mobilePreviewDoc)}
                 sx={{
-                  borderColor: '#F3C7C7',
+                  borderColor: '#F2C7C7',
                   color: '#C74646',
                   '&:hover': { borderColor: '#C74646', backgroundColor: '#FCEAEA' },
                 }}

@@ -46,8 +46,8 @@ export const AdminAIConfigurationPage: React.FC = () => {
       />
 
       {!canEdit ? (
-        <div className="rounded-[12px] bg-[#FDF4E3] border border-[#F2DFB5] px-4 py-3 flex items-start sm:items-center gap-2.5 text-[13.5px] text-[#8F6214]">
-          <Lock className="w-4 h-4 shrink-0 text-[#C58A24] mt-0.5 sm:mt-0" />
+        <div className="rounded-[12px] bg-[#FDF4E3] border border-[#F0DCB3] px-4 py-3 flex items-start sm:items-center gap-2.5 text-[13.5px] text-[#7D5511]">
+          <Lock className="w-4 h-4 shrink-0 text-[#9A6B16] mt-0.5 sm:mt-0" />
           <span>
             <strong>Controls locked for HR Admin:</strong> Switch to <strong>Super Admin</strong> in
             the top bar to modify retrieval thresholds or authorize HR Admin edits.
@@ -65,12 +65,12 @@ export const AdminAIConfigurationPage: React.FC = () => {
 
       <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
         {/* Left: Model & Provider Settings */}
-        <section className="lg:col-span-6 min-w-0 bg-white border border-[#E3E9DD] rounded-[16px] overflow-hidden">
+        <section className="lg:col-span-6 min-w-0 bg-white border border-[#E3E9DD] rounded-[14px] overflow-hidden">
           <button
             type="button"
             onClick={() => toggleSection('models')}
             aria-expanded={openSections.models}
-            className="w-full lg:pointer-events-none px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-2 text-left border-b border-[#EFF3EB] lg:border-b-0"
+            className="w-full lg:pointer-events-none px-4 sm:px-5 py-4 sm:py-5 flex items-center justify-between gap-2 text-left border-b border-[#EDF1E9] lg:border-b-0"
           >
             <h2 className="font-display font-bold text-heading-md text-[#101410]">
               Models &amp; Provider Routing
@@ -87,7 +87,7 @@ export const AdminAIConfigurationPage: React.FC = () => {
           <div
             className={`${
               openSections.models ? 'block' : 'hidden'
-            } lg:block px-4 sm:px-6 pb-5 sm:pb-6 pt-4 lg:pt-0 space-y-4`}
+            } lg:block px-4 sm:px-5 pb-5 pt-4 lg:pt-0 space-y-4`}
           >
             <TextField
               select
@@ -159,14 +159,14 @@ export const AdminAIConfigurationPage: React.FC = () => {
         </section>
 
         {/* Right: Retrieval & Guardrails */}
-        <div className="lg:col-span-6 min-w-0 space-y-5">
+        <div className="lg:col-span-6 min-w-0 space-y-6">
           {/* Retrieval Parameters */}
-          <section className="bg-white border border-[#E3E9DD] rounded-[16px] overflow-hidden">
+          <section className="bg-white border border-[#E3E9DD] rounded-[14px] overflow-hidden">
             <button
               type="button"
               onClick={() => toggleSection('retrieval')}
               aria-expanded={openSections.retrieval}
-              className="w-full lg:pointer-events-none px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-2 text-left border-b border-[#EFF3EB] lg:border-b-0"
+              className="w-full lg:pointer-events-none px-4 sm:px-5 py-4 sm:py-5 flex items-center justify-between gap-2 text-left border-b border-[#EDF1E9] lg:border-b-0"
             >
               <h2 className="font-display font-bold text-heading-md text-[#101410]">
                 Retrieval Parameters
@@ -183,7 +183,7 @@ export const AdminAIConfigurationPage: React.FC = () => {
             <div
               className={`${
                 openSections.retrieval ? 'block' : 'hidden'
-              } lg:block px-4 sm:px-6 pb-5 sm:pb-6 pt-4 lg:pt-0 space-y-4`}
+              } lg:block px-4 sm:px-5 pb-5 pt-4 lg:pt-0 space-y-4`}
             >
               <div>
                 <div className="flex justify-between text-[13px] font-medium mb-1">
@@ -255,12 +255,12 @@ export const AdminAIConfigurationPage: React.FC = () => {
           </section>
 
           {/* Guardrails & Governance */}
-          <section className="bg-white border border-[#E3E9DD] rounded-[16px] overflow-hidden">
+          <section className="bg-white border border-[#E3E9DD] rounded-[14px] overflow-hidden">
             <button
               type="button"
               onClick={() => toggleSection('guardrails')}
               aria-expanded={openSections.guardrails}
-              className="w-full lg:pointer-events-none px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-2 text-left border-b border-[#EFF3EB] lg:border-b-0"
+              className="w-full lg:pointer-events-none px-4 sm:px-5 py-4 sm:py-5 flex items-center justify-between gap-2 text-left border-b border-[#EDF1E9] lg:border-b-0"
             >
               <h2 className="font-display font-bold text-heading-md text-[#101410]">
                 Citation &amp; Privacy Guardrails
@@ -277,7 +277,7 @@ export const AdminAIConfigurationPage: React.FC = () => {
             <div
               className={`${
                 openSections.guardrails ? 'block' : 'hidden'
-              } lg:block px-4 sm:px-6 pb-5 sm:pb-6 pt-3 lg:pt-0 space-y-2`}
+              } lg:block px-4 sm:px-5 pb-5 pt-3 lg:pt-0 space-y-2`}
             >
               {[
                 {
@@ -320,7 +320,7 @@ export const AdminAIConfigurationPage: React.FC = () => {
               ))}
 
               {currentRole === 'super_admin' && (
-                <div className="flex items-center justify-between gap-3 pt-2.5 mt-2 border-t border-[#EFF3EB]">
+                <div className="flex items-center justify-between gap-3 pt-2.5 mt-2 border-t border-[#EDF1E9]">
                   <div className="min-w-0">
                     <p className="text-[13.5px] font-semibold text-[#08482D]">
                       Authorize HR Admins to edit AI settings

@@ -29,7 +29,7 @@ export const AdminFeedbackPage: React.FC = () => {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Feedback & Escalations"
         subtitle="Review unhelpful AI responses, flag policy gaps, and convert escalations into HR tickets."
@@ -65,7 +65,7 @@ export const AdminFeedbackPage: React.FC = () => {
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5 space-y-4"
+              className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5 space-y-4 transition-[border-color,box-shadow] duration-200 hover:border-[#CFD9C6] hover:shadow-[0_6px_18px_rgba(8,72,45,0.06)]"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-3">
                 <div className="min-w-0">
@@ -95,7 +95,7 @@ export const AdminFeedbackPage: React.FC = () => {
               </div>
 
               {item.internalNotes.length > 0 && (
-                <div className="p-3 rounded-[11px] bg-[#FDF4E3] border border-[#F2DFB5] text-[12.5px] text-[#7D5511] space-y-1 break-anywhere">
+                <div className="p-3.5 rounded-[12px] bg-[#FDF4E3] border border-[#F0DCB3] text-[12.5px] text-[#7D5511] space-y-1 break-anywhere">
                   <p className="font-semibold">HR Review Notes</p>
                   {item.internalNotes.map((n, i) => (
                     <p key={i}>• {n}</p>
@@ -103,11 +103,11 @@ export const AdminFeedbackPage: React.FC = () => {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 pt-2 border-t border-[#EFF3EB]">
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 pt-3 border-t border-[#EDF1E9]">
                 <Button
                   size="small"
                   variant="outlined"
-                  startIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
+                  startIcon={<CheckCircle2 className="w-4 h-4" />}
                   onClick={() => updateFeedbackStatus(item.id, 'Reviewed')}
                 >
                   Mark Reviewed
@@ -115,7 +115,7 @@ export const AdminFeedbackPage: React.FC = () => {
                 <Button
                   size="small"
                   variant="outlined"
-                  startIcon={<Flag className="w-3.5 h-3.5" />}
+                  startIcon={<Flag className="w-4 h-4" />}
                   onClick={() => updateFeedbackStatus(item.id, 'Flagged')}
                 >
                   Flag Answer
@@ -123,7 +123,7 @@ export const AdminFeedbackPage: React.FC = () => {
                 <Button
                   size="small"
                   variant="outlined"
-                  startIcon={<MessageSquarePlus className="w-3.5 h-3.5" />}
+                  startIcon={<MessageSquarePlus className="w-4 h-4" />}
                   onClick={() => {
                     setNoteTarget(item);
                     setNoteText('');
@@ -135,7 +135,7 @@ export const AdminFeedbackPage: React.FC = () => {
                   <Button
                     size="small"
                     variant="contained"
-                    startIcon={<LifeBuoy className="w-3.5 h-3.5" />}
+                    startIcon={<LifeBuoy className="w-4 h-4" />}
                     onClick={() =>
                       navigate('/admin/tickets', { state: { ticketId: item.linkedTicketId } })
                     }
@@ -146,7 +146,7 @@ export const AdminFeedbackPage: React.FC = () => {
                   <Button
                     size="small"
                     variant="contained"
-                    startIcon={<LifeBuoy className="w-3.5 h-3.5" />}
+                    startIcon={<LifeBuoy className="w-4 h-4" />}
                     onClick={() => createTicketFromFeedback(item.id)}
                   >
                     Create HR Ticket

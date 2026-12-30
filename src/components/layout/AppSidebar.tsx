@@ -35,7 +35,6 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   mobileOpen,
   onCloseMobile,
 }) => {
-  // Prevent background scrolling and support Escape key when mobile drawer is open
   useEffect(() => {
     if (!mobileOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -67,7 +66,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close navigation menu"
-              className="w-10 h-10 rounded-full text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D] inline-flex items-center justify-center shrink-0"
+              className="w-9 h-9 rounded-full text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D] inline-flex items-center justify-center shrink-0 transition-colors duration-150"
             >
               <X className="w-4 h-4" />
             </button>
@@ -78,7 +77,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 type="button"
                 onClick={onToggleCollapse}
                 aria-label="Collapse sidebar"
-                className="p-2 rounded-lg text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D] transition-colors shrink-0"
+                className="w-8 h-8 rounded-[9px] text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D] inline-flex items-center justify-center transition-colors duration-150 shrink-0"
               >
                 <PanelLeftClose className="w-4 h-4" />
               </button>
@@ -92,7 +91,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               type="button"
               onClick={onToggleCollapse}
               aria-label="Expand sidebar"
-              className="p-2.5 rounded-lg text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D] transition-colors"
+              className="w-10 h-10 rounded-[10px] text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D] inline-flex items-center justify-center transition-colors duration-150"
             >
               <PanelLeftOpen className="w-4 h-4" />
             </button>
@@ -103,7 +102,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           {sections.map((section, sIdx) => (
             <div key={section.title || sIdx}>
               {section.title && !isCompact && (
-                <p className="px-3 mb-1.5 text-[11px] font-semibold tracking-[0.06em] text-[#7B827A]">
+                <p className="px-3 mb-1.5 text-[11px] font-semibold tracking-[0.06em] text-[#6F7570]">
                   {section.title}
                 </p>
               )}
@@ -116,14 +115,14 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                     onClick={isMobileDrawer ? onCloseMobile : undefined}
                     title={isCompact ? item.label : undefined}
                     className={({ isActive }) =>
-                      `flex items-center rounded-[11px] text-[14px] font-medium transition-colors whitespace-nowrap min-h-[44px] ${
+                      `flex items-center rounded-[10px] text-sm font-medium transition-colors duration-150 whitespace-nowrap min-h-[40px] ${
                         isCompact
                           ? 'justify-center p-2.5'
-                          : 'justify-between px-3 py-2.5 gap-2.5'
+                          : 'justify-between px-3 py-2 gap-2.5'
                       } ${
                         isActive
-                          ? 'bg-[#DAE7C7]/75 text-[#08482D] font-semibold'
-                          : 'text-[#4B504C] hover:bg-[#F5F8EF] hover:text-[#101410]'
+                          ? 'bg-[#EAF2DF] text-[#08482D] font-semibold'
+                          : 'text-[#5E5E61] hover:bg-[#F5F8EF] hover:text-[#101410]'
                       }`
                     }
                   >
@@ -132,7 +131,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                       {!isCompact && <span className="truncate">{item.label}</span>}
                     </span>
                     {!isCompact && typeof item.badge === 'number' && item.badge > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#08482D] text-white text-[11px] font-semibold tabular-nums shrink-0">
+                      <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#08482D] text-white text-[11px] font-semibold inline-flex items-center justify-center tabular-nums shrink-0">
                         {item.badge}
                       </span>
                     )}
@@ -152,16 +151,14 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
   return (
     <>
-      {/* Desktop persistent collapsible sidebar */}
       <aside
         className={`hidden lg:block shrink-0 transition-all duration-200 ${
-          collapsed ? 'w-[76px]' : 'w-[264px]'
+          collapsed ? 'w-[72px]' : 'w-[256px]'
         }`}
       >
         <div className="sticky top-0 dvh-screen">{renderSidebarBody(false)}</div>
       </aside>
 
-      {/* Mobile & Tablet slide-over drawer */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-50 lg:hidden flex"
@@ -174,7 +171,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative w-[290px] max-w-[86vw] dvh-screen z-10 shadow-lg">
+          <div className="relative w-[280px] max-w-[85vw] dvh-screen z-10 shadow-[0_18px_48px_rgba(16,20,16,0.16)]">
             {renderSidebarBody(true)}
           </div>
         </div>

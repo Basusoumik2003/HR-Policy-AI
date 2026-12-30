@@ -53,7 +53,7 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="w-10 h-10 rounded-full border border-[#E3E9DD] bg-white hover:border-[#08482D] hover:bg-[#FAFBF7] text-[#5E5E61] hover:text-[#08482D] inline-flex items-center justify-center transition-colors shrink-0"
+        className="w-9 h-9 rounded-full border border-[#E3E9DD] bg-white hover:border-[#CFD9C6] hover:bg-[#EDF3E4] text-[#5E5E61] hover:text-[#08482D] inline-flex items-center justify-center transition-colors duration-150 shrink-0"
       >
         <MoreVertical className="w-4 h-4" />
       </button>
@@ -61,17 +61,17 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-1.5 min-w-[180px] max-w-[calc(100vw-32px)] bg-white border border-[#E3E9DD] rounded-[12px] p-1.5 z-40 shadow-sm"
+          className="absolute right-0 top-full mt-1.5 min-w-[184px] max-w-[calc(100vw-32px)] bg-white border border-[#E3E9DD] rounded-[14px] p-1.5 z-40 shadow-[0_12px_32px_rgba(16,20,16,0.1)]"
         >
           {items.map((item) => {
             const toneClass =
               item.tone === 'danger'
                 ? 'text-[#C74646] hover:bg-[#FCEAEA]'
                 : item.tone === 'warning'
-                ? 'text-[#A66F14] hover:bg-[#FDF4E3]'
+                ? 'text-[#9A6B16] hover:bg-[#FDF4E3]'
                 : item.tone === 'primary'
-                ? 'text-[#08482D] hover:bg-[#EAF2DF]'
-                : 'text-[#101410] hover:bg-[#F5F8EF]';
+                ? 'text-[#08482D] hover:bg-[#EDF3E4]'
+                : 'text-[#101410] hover:bg-[#F2F6EC]';
             return (
               <button
                 key={item.label}
@@ -82,7 +82,7 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({
                   setOpen(false);
                   item.onClick();
                 }}
-                className={`w-full text-left px-3 py-2.5 rounded-[8px] text-[13.5px] font-medium flex items-center gap-2.5 transition-colors disabled:opacity-45 ${toneClass}`}
+                className={`w-full text-left px-3 py-2 rounded-[9px] text-[13px] font-medium flex items-center gap-2.5 transition-colors duration-150 disabled:opacity-45 disabled:cursor-not-allowed ${toneClass}`}
               >
                 {item.icon && <span className="shrink-0">{item.icon}</span>}
                 <span className="truncate">{item.label}</span>

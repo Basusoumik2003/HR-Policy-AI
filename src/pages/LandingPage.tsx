@@ -232,7 +232,7 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className="min-h-10 px-5 py-2 rounded-full bg-[#08482D] hover:bg-[#0A5B39] text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+              className="min-h-10 px-5 py-2 rounded-full bg-[#08482D] hover:bg-[#0A5B39] active:scale-[0.985] text-white text-sm font-medium transition-all duration-150 whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
             >
               <span>Sign In</span>
               <ArrowRight className="w-4 h-4" />
@@ -276,19 +276,19 @@ export const LandingPage: React.FC = () => {
 
       <main className="flex-1">
         {/* SECTION 1: HERO (Proposition + Dominant Architectural Anchor) */}
-        <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-20">
+        <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-12 sm:pb-14 lg:pt-16 lg:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
             {/* Hero Copy Column */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-6 flex flex-col justify-between gap-8"
             >
-              <div className="space-y-5">
+              <div className="space-y-4 sm:space-y-5">
                 <p className="text-sm font-medium text-[#08482D]">
                   Enterprise HR Policy Assistant
-                  <span aria-hidden="true" className="mx-2 text-[#A7B59E]">
+                  <span aria-hidden="true" className="mx-2 text-[#9AA396]">
                     ·
                   </span>
                   <span className="text-[#5E5E61]">Single-Company Knowledge Portal</span>
@@ -298,7 +298,7 @@ export const LandingPage: React.FC = () => {
                   Every company policy, answered with its exact clause.
                 </h1>
 
-                <p className="text-base sm:text-lg text-[#5E5E61] leading-relaxed max-w-xl">
+                <p className="text-base text-[#5E5E61] leading-relaxed max-w-xl">
                   Give employees clear, cited answers from approved HR handbooks in English, Hindi,
                   or Kannada—while People Ops controls every policy revision, approval gate, and
                   support ticket in one workspace.
@@ -308,7 +308,7 @@ export const LandingPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate('/login')}
-                    className="min-h-12 px-7 py-3 rounded-full bg-[#08482D] hover:bg-[#0A5B39] text-white text-sm sm:text-base font-medium transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+                    className="min-h-11 px-6 py-2.5 rounded-full bg-[#08482D] hover:bg-[#0A5B39] active:scale-[0.985] text-white text-sm font-medium transition-all duration-150 inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
                   >
                     <span>Sign In to Workspace</span>
                     <ArrowRight className="w-4 h-4" />
@@ -345,7 +345,7 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: 0.4, delay: 0.06 }}
               className="lg:col-span-6 min-h-72 sm:min-h-96"
             >
-              <div className="relative w-full h-full min-h-72 sm:min-h-96 rounded-2xl overflow-hidden border border-[#DCE6D2] bg-[#EAF2DF]">
+              <div className="relative w-full h-full min-h-72 sm:min-h-96 rounded-[14px] overflow-hidden border border-[#E3E9DD] bg-[#EAF2DF]">
                 {!brokenImages.hero ? (
                   <img
                     src={heroStudioImg}
@@ -400,11 +400,11 @@ export const LandingPage: React.FC = () => {
         {/* SECTION 2: INTERACTIVE POLICY PREVIEW SANDBOX */}
         <section
           id="preview"
-          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 scroll-mt-20"
+          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 scroll-mt-20"
         >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
             <div className="max-w-2xl">
-              <p className="text-sm font-medium text-[#08482D] mb-2">Interactive Assistant Preview</p>
+              <p className="text-sm font-medium text-[#08482D] mb-1.5">Interactive Assistant Preview</p>
               <h2 className="font-display font-bold text-heading-page text-[#101410] text-balance">
                 Inspect how HR Clause cites approved policies
               </h2>
@@ -415,9 +415,9 @@ export const LandingPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-white border border-[#E3E9DD] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-[#E3E9DD]">
+          <div className="bg-white border border-[#E3E9DD] rounded-[14px] overflow-hidden grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-[#E3E9DD]">
             {/* Left Controls: Topic & Language Selectors */}
-            <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between gap-6">
               <div className="space-y-6">
                 <div>
                   <p className="text-xs font-semibold text-[#5E5E61] mb-2.5">
@@ -431,10 +431,10 @@ export const LandingPage: React.FC = () => {
                           key={topic.id}
                           type="button"
                           onClick={() => setSelectedTopicId(topic.id)}
-                          className={`w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition-colors flex items-center justify-between gap-3 ${
+                          className={`w-full text-left px-4 py-3 rounded-[10px] border text-sm font-medium transition-colors duration-150 flex items-center justify-between gap-3 ${
                             active
                               ? 'bg-[#EAF2DF] border-[#08482D] text-[#08482D]'
-                              : 'bg-[#FAFBF7] border-[#E3E9DD] text-[#101410] hover:border-[#B8C9AC]'
+                              : 'bg-[#FAFBF7] border-[#E3E9DD] text-[#101410] hover:border-[#CFD9C6] hover:bg-[#F2F6EC]'
                           }`}
                         >
                           <span>{topic.label}</span>
@@ -475,8 +475,8 @@ export const LandingPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-5 border-t border-[#EFF3EB] flex items-center justify-between gap-3">
-                <span className="text-xs text-[#5E5E61]">
+              <div className="pt-5 border-t border-[#EDF1E9] flex items-center justify-between gap-3">
+                <span className="text-xs text-[#6F7570]">
                   Sign in to ask custom questions across all handbooks.
                 </span>
                 <button
@@ -491,7 +491,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             {/* Right Output: Grounded Answer & Citation */}
-            <div className="lg:col-span-7 p-6 sm:p-8 bg-[#FAFBF7] flex flex-col justify-between gap-6 border-t lg:border-t-0 border-[#E3E9DD]">
+            <div className="lg:col-span-7 p-5 sm:p-6 bg-[#FAFBF7] flex flex-col justify-between gap-6 border-t lg:border-t-0 border-[#E3E9DD]">
               <div className="space-y-5">
                 <div className="pb-5 border-b border-[#E3E9DD]">
                   <p className="text-xs font-medium text-[#5E5E61] mb-1.5">
@@ -537,32 +537,32 @@ export const LandingPage: React.FC = () => {
         {/* SECTION 3: CORE CAPABILITIES (Asymmetric Bento Grid) */}
         <section
           id="capabilities"
-          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24 scroll-mt-20"
+          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 scroll-mt-20"
         >
-          <div className="max-w-2xl mb-10">
-            <p className="text-sm font-medium text-[#08482D] mb-2">Platform Capabilities</p>
+          <div className="max-w-2xl mb-8">
+            <p className="text-sm font-medium text-[#08482D] mb-1.5">Platform Capabilities</p>
             <h2 className="font-display font-bold text-heading-page text-[#101410] text-balance">
               Built for policy accuracy, not generic chat
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* 01. Wide Spotlight Panel with Editorial Photography */}
-            <article className="lg:col-span-7 bg-white border border-[#E3E9DD] rounded-2xl overflow-hidden flex flex-col justify-between">
-              <div className="p-6 sm:p-8 space-y-3">
+            <article className="lg:col-span-7 bg-white border border-[#E3E9DD] rounded-[14px] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-[#CFD9C6] hover:shadow-[0_6px_18px_rgba(8,72,45,0.06)]">
+              <div className="p-5 sm:p-6 space-y-2.5">
                 <p className="text-xs font-semibold text-[#08482D] tabular-nums">
                   01. Grounded Retrieval
                 </p>
                 <h3 className="font-display font-bold text-heading-lg text-[#101410]">
                   Multilingual answers pinned to the exact handbook page
                 </h3>
-                <p className="text-sm sm:text-base text-[#5E5E61] leading-relaxed max-w-xl">
+                <p className="text-sm text-[#5E5E61] leading-relaxed max-w-xl">
                   Every assistant response links directly to the source PDF, version number, and
                   clause heading so employees never rely on outdated intranet folders or hearsay.
                 </p>
               </div>
-              <div className="px-6 sm:px-8 pb-6 sm:pb-8">
-                <div className="aspect-16/9 w-full rounded-xl overflow-hidden border border-[#E3E9DD] bg-[#EAF2DF]">
+              <div className="px-5 sm:px-6 pb-5 sm:pb-6">
+                <div className="aspect-16/9 w-full rounded-[12px] overflow-hidden border border-[#E3E9DD] bg-[#EAF2DF]">
                   {!brokenImages.workspace ? (
                     <img
                       src={policyWorkspaceImg}
@@ -581,8 +581,8 @@ export const LandingPage: React.FC = () => {
             </article>
 
             {/* 02. Pre-Approval Staging Isolation */}
-            <article className="lg:col-span-5 bg-white border border-[#E3E9DD] rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
-              <div className="space-y-3">
+            <article className="lg:col-span-5 bg-white border border-[#E3E9DD] rounded-[14px] p-5 sm:p-6 flex flex-col justify-between gap-5 transition-all duration-200 hover:border-[#CFD9C6] hover:shadow-[0_6px_18px_rgba(8,72,45,0.06)]">
+              <div className="space-y-2.5">
                 <p className="text-xs font-semibold text-[#08482D] tabular-nums">
                   02. Search Isolation
                 </p>
@@ -595,9 +595,9 @@ export const LandingPage: React.FC = () => {
                 </p>
               </div>
 
-              <ol className="divide-y divide-[#EFF3EB] border-t border-[#EFF3EB]">
+              <ol className="divide-y divide-[#EDF1E9] border-t border-[#EDF1E9]">
                 {GOVERNANCE_STAGES.map((stage) => (
-                  <li key={stage.step} className="py-3.5 first:pt-3 last:pb-0 flex items-start gap-3">
+                  <li key={stage.step} className="py-3 first:pt-3 last:pb-0 flex items-start gap-3">
                     <span className="font-display font-bold text-sm text-[#08482D] tabular-nums shrink-0 mt-0.5">
                       {stage.step}
                     </span>
@@ -613,8 +613,8 @@ export const LandingPage: React.FC = () => {
             </article>
 
             {/* 03. Seamless HR Ticket Escalation */}
-            <article className="lg:col-span-5 bg-white border border-[#E3E9DD] rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
-              <div className="space-y-3">
+            <article className="lg:col-span-5 bg-white border border-[#E3E9DD] rounded-[14px] p-5 sm:p-6 flex flex-col justify-between gap-5 transition-all duration-200 hover:border-[#CFD9C6] hover:shadow-[0_6px_18px_rgba(8,72,45,0.06)]">
+              <div className="space-y-2.5">
                 <p className="text-xs font-semibold text-[#08482D] tabular-nums">
                   03. Human Escalation
                 </p>
@@ -627,7 +627,7 @@ export const LandingPage: React.FC = () => {
                 </p>
               </div>
 
-              <dl className="divide-y divide-[#EFF3EB] border-t border-[#EFF3EB] text-sm">
+              <dl className="divide-y divide-[#EDF1E9] border-t border-[#EDF1E9] text-sm">
                 <div className="py-3 flex items-baseline justify-between gap-4">
                   <dt className="text-[#5E5E61]">Ticket Routing</dt>
                   <dd className="font-medium text-[#101410] text-right">
@@ -650,8 +650,8 @@ export const LandingPage: React.FC = () => {
             </article>
 
             {/* 04. Wide Governance & Audit Trail Panel */}
-            <article className="lg:col-span-7 bg-white border border-[#E3E9DD] rounded-2xl overflow-hidden flex flex-col justify-between">
-              <div className="p-6 sm:p-8 space-y-3">
+            <article className="lg:col-span-7 bg-white border border-[#E3E9DD] rounded-[14px] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-[#CFD9C6] hover:shadow-[0_6px_18px_rgba(8,72,45,0.06)]">
+              <div className="p-5 sm:p-6 space-y-2.5">
                 <p className="text-xs font-semibold text-[#08482D] tabular-nums">
                   04. Enterprise Oversight
                 </p>
@@ -663,8 +663,8 @@ export const LandingPage: React.FC = () => {
                   with per-module RBAC switches, retrieval guardrail tuning, and logged approvals.
                 </p>
               </div>
-              <div className="px-6 sm:px-8 pb-6 sm:pb-8">
-                <div className="aspect-16/9 w-full rounded-xl overflow-hidden border border-[#E3E9DD] bg-[#EAF2DF]">
+              <div className="px-5 sm:px-6 pb-5 sm:pb-6">
+                <div className="aspect-16/9 w-full rounded-[12px] overflow-hidden border border-[#E3E9DD] bg-[#EAF2DF]">
                   {!brokenImages.governance ? (
                     <img
                       src={governanceMeetingImg}
@@ -687,7 +687,7 @@ export const LandingPage: React.FC = () => {
         {/* SECTION 4: GOVERNANCE PROOF & ATTRIBUTABLE TESTIMONIALS */}
         <section
           id="governance"
-          className="w-full border-y border-[#E3E9DD] bg-white py-14 sm:py-20 scroll-mt-20"
+          className="w-full border-y border-[#E3E9DD] bg-white py-12 sm:py-16 scroll-mt-20"
         >
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mb-10">
@@ -727,19 +727,19 @@ export const LandingPage: React.FC = () => {
         {/* SECTION 5: PORTALS OVERVIEW + FINAL CONVERSION */}
         <section
           id="portals"
-          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 scroll-mt-20 space-y-12"
+          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 scroll-mt-20 space-y-10"
         >
           <div>
-            <div className="max-w-2xl mb-8">
-              <p className="text-sm font-medium text-[#08482D] mb-2">Three Tailored Experiences</p>
+            <div className="max-w-2xl mb-6 sm:mb-8">
+              <p className="text-sm font-medium text-[#08482D] mb-1.5">Three Tailored Experiences</p>
               <h2 className="font-display font-bold text-heading-page text-[#101410] text-balance">
                 Explore every role in the interactive portal
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 border-t border-[#E3E9DD] pt-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 border-t border-[#E3E9DD] pt-6 sm:pt-8">
               {PORTAL_SCOPES.map((portal) => (
-                <div key={portal.role} className="space-y-2.5">
+                <div key={portal.role} className="space-y-2">
                   <p className="text-xs font-semibold text-[#08482D] tabular-nums">
                     {portal.index} {portal.audience}
                   </p>
@@ -753,15 +753,15 @@ export const LandingPage: React.FC = () => {
           </div>
 
           {/* Forest Green Conversion Banner */}
-          <div className="rounded-2xl bg-[#08482D] text-[#F5F8EF] p-7 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="max-w-2xl space-y-2.5">
+          <div className="rounded-[16px] bg-[#08482D] text-[#F5F8EF] p-6 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="max-w-2xl space-y-2">
               <p className="text-xs sm:text-sm font-medium text-[#DAE7C7]">
                 Interactive Workspace Demo · Employee, HR Admin &amp; Super Admin
               </p>
               <h2 className="font-display font-bold text-heading-page text-white text-balance">
                 Ready to step inside HR Clause?
               </h2>
-              <p className="text-sm sm:text-base text-[#DCE6D2] leading-relaxed">
+              <p className="text-sm text-[#E3E9DD] leading-relaxed">
                 Proceed to the sign-in screen to test live policy citations, approve staged
                 documents, manage HR tickets, and inspect RBAC audit controls.
               </p>
@@ -771,7 +771,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/login')}
-                className="min-h-12 px-7 py-3 rounded-full bg-[#DAE7C7] hover:bg-[#EAF2DF] text-[#08482D] text-sm sm:text-base font-semibold transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+                className="min-h-11 px-6 py-2.5 rounded-full bg-[#DAE7C7] hover:bg-[#EAF2DF] active:scale-[0.985] text-[#08482D] text-sm font-semibold transition-all duration-150 inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
               >
                 <span>Go to Sign In</span>
                 <ArrowRight className="w-4 h-4" />

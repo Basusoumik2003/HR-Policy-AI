@@ -157,7 +157,7 @@ export const MyTicketsPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="My HR Tickets"
         subtitle="Track open requests with People Operations, upload supporting files, and reply directly."
@@ -184,10 +184,10 @@ export const MyTicketsPage: React.FC = () => {
                 key={tab}
                 type="button"
                 onClick={() => setStatusFilter(tab)}
-                className={`px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`h-9 px-3.5 rounded-full text-[13px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#08482D] text-white'
-                    : 'bg-white border border-[#E3E9DD] text-[#5E5E61] hover:text-[#101410]'
+                    : 'bg-white border border-[#E3E9DD] text-[#5E5E61] hover:border-[#CFD9C6] hover:text-[#101410]'
                 }`}
               >
                 {tab}
@@ -248,7 +248,7 @@ export const MyTicketsPage: React.FC = () => {
               <p className="text-[12.5px] text-[#5E5E61] mt-0.5">{t.category}</p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#EFF3EB] text-[12px] text-[#5E5E61]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#EDF1E9] text-xs text-[#6F7570]">
               <span>
                 HR Owner: <strong className="text-[#101410] font-medium">{t.assignedTo}</strong>
               </span>

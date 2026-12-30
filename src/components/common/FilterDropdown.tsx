@@ -27,7 +27,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
         aria-label={label || 'Filter'}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="appearance-none h-[42px] sm:h-10 pl-3.5 pr-9 rounded-[11px] bg-white border border-[#E3E9DD] text-[13.5px] font-medium text-[#101410] focus:outline-none focus:border-[#08482D] cursor-pointer transition-colors w-full"
+        className="control-field appearance-none pl-3.5 pr-9 font-medium cursor-pointer w-full"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -35,7 +35,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
           </option>
         ))}
       </select>
-      <ChevronDown className="w-4 h-4 text-[#5E5E61] absolute right-3 pointer-events-none" />
+      <ChevronDown className="w-4 h-4 text-[#6F7570] absolute right-3 pointer-events-none" />
     </div>
   );
 };

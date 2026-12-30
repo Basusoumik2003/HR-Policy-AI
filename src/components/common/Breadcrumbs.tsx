@@ -14,7 +14,7 @@ interface BreadcrumbsProps {
 export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
   if (!items.length) return null;
   return (
-    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-[#5E5E61] mb-1.5 flex-wrap">
+    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#6F7570] mb-1.5 flex-wrap">
       {items.map((item, idx) => {
         const isLast = idx === items.length - 1;
         return (
@@ -23,7 +23,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
             {item.to && !isLast ? (
               <Link
                 to={item.to}
-                className="hover:text-[#08482D] transition-colors font-medium"
+                className="hover:text-[#08482D] transition-colors duration-150 font-medium"
               >
                 {item.label}
               </Link>

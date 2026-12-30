@@ -14,12 +14,12 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   onRetry,
 }) => {
   return (
-    <div className="bg-white border border-[#F3C7C7] rounded-[14px] py-10 px-6 text-center flex flex-col items-center">
-      <div className="w-11 h-11 rounded-2xl bg-[#FCEAEA] text-[#C74646] flex items-center justify-center mb-3">
+    <div className="bg-white border border-[#F2C7C7] rounded-[14px] py-10 px-6 text-center flex flex-col items-center">
+      <div className="w-11 h-11 rounded-[12px] bg-[#FCEAEA] text-[#C74646] flex items-center justify-center mb-3">
         <AlertTriangle className="w-5 h-5" />
       </div>
       <h3 className="font-display font-bold text-heading-sm text-[#101410]">{title}</h3>
-      <p className="text-[14px] text-[#5E5E61] mt-1 max-w-md">{description}</p>
+      <p className="text-sm text-[#5E5E61] mt-1 max-w-md leading-relaxed">{description}</p>
       {onRetry && (
         <Button
           variant="outlined"

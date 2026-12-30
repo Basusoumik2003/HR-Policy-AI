@@ -103,7 +103,7 @@ export const AdminAuditLogsPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Audit Logs"
         subtitle="Immutable, read-only record of policy publishing, user governance, ticket routing, and security events."
@@ -193,7 +193,7 @@ export const AdminAuditLogsPage: React.FC = () => {
                   type="button"
                   onClick={() => toggleExpand(log.id)}
                   aria-expanded={isOpen}
-                  className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#08482D] py-1 px-2 rounded-lg hover:bg-[#EAF2DF]"
+                  className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#08482D] py-1 px-2 rounded-[8px] hover:bg-[#EAF2DF] transition-colors duration-150"
                 >
                   <span>{isOpen ? 'Hide metadata' : 'Metadata'}</span>
                   {isOpen ? (
@@ -205,7 +205,7 @@ export const AdminAuditLogsPage: React.FC = () => {
               </div>
 
               {isOpen && (
-                <div className="pt-2.5 border-t border-[#EFF3EB] space-y-2 text-[12.5px]">
+                <div className="pt-2.5 border-t border-[#EDF1E9] space-y-2 text-[12.5px]">
                   <p className="text-[#101410] leading-relaxed break-anywhere">{log.description}</p>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[#5E5E61]">
                     <span>Role: {log.role}</span>

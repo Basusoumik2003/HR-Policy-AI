@@ -15,20 +15,20 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   actions,
 }) => {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-4 mb-5 sm:mb-6">
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
       <div className="min-w-0">
         {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
         <h1 className="font-display font-bold text-heading-page text-[#101410] break-anywhere">
           {title}
         </h1>
         {subtitle && (
-          <p className="text-[14px] sm:text-[14.5px] text-[#5E5E61] mt-1.5 leading-relaxed">
+          <p className="text-sm text-[#5E5E61] mt-1 leading-relaxed max-w-2xl">
             {subtitle}
           </p>
         )}
       </div>
       {actions && (
-        <div className="flex items-center gap-2.5 flex-wrap w-full sm:w-auto sm:justify-end shrink-0">
+        <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto sm:justify-end shrink-0">
           {actions}
         </div>
       )}

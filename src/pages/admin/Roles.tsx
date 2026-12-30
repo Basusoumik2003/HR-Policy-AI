@@ -59,8 +59,8 @@ export const AdminRolesPage: React.FC = () => {
       />
 
       {!canEdit ? (
-        <div className="rounded-[12px] bg-[#FDF4E3] border border-[#F2DFB5] px-4 py-3 flex items-start sm:items-center gap-2.5 text-[13.5px] text-[#8F6214]">
-          <Lock className="w-4 h-4 shrink-0 text-[#C58A24] mt-0.5 sm:mt-0" />
+        <div className="rounded-[12px] bg-[#FDF4E3] border border-[#F0DCB3] px-4 py-3 flex items-start sm:items-center gap-2.5 text-[13.5px] text-[#7D5511]">
+          <Lock className="w-4 h-4 shrink-0 text-[#9A6B16] mt-0.5 sm:mt-0" />
           <span>
             <strong>Read-only view:</strong> Switch to <strong>Super Admin</strong> in the top bar
             to modify role permissions.
@@ -82,7 +82,7 @@ export const AdminRolesPage: React.FC = () => {
           const count = users.filter((u) => u.role === r.key).length;
           const grantedCount = Object.values(rolePermissions[r.key] || {}).filter(Boolean).length;
           return (
-            <div key={r.key} className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5">
+            <div key={r.key} className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5 h-full flex flex-col">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display font-bold text-heading-md text-[#101410]">
                   {formatRoleLabel(r.key)}
@@ -105,17 +105,17 @@ export const AdminRolesPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#FAFBF7] border-b border-[#E3E9DD] text-[12px] font-semibold text-[#5E5E61]">
-                <th className="px-5 py-3.5">Capability</th>
-                <th className="px-4 py-3.5">Module</th>
-                <th className="px-4 py-3.5 text-center">Employee</th>
-                <th className="px-4 py-3.5 text-center">HR Admin</th>
-                <th className="px-4 py-3.5 text-center">Super Admin</th>
+              <tr className="bg-[#FAFBF7] border-b border-[#E3E9DD] text-[12px] font-semibold uppercase tracking-[0.03em] text-[#5E5E61]">
+                <th className="px-5 py-3">Capability</th>
+                <th className="px-4 py-3">Module</th>
+                <th className="px-4 py-3 text-center">Employee</th>
+                <th className="px-4 py-3 text-center">HR Admin</th>
+                <th className="px-4 py-3 text-center">Super Admin</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E3E9DD]">
+            <tbody className="divide-y divide-[#EDF1E9]">
               {PERMISSIONS_CATALOG.map((perm) => (
-                <tr key={perm.key} className="hover:bg-[#FAFBF7]">
+                <tr key={perm.key} className="hover:bg-[#F2F6EC] transition-colors duration-150">
                   <td className="px-5 py-3.5">
                     <p className="text-[14px] font-semibold text-[#101410]">{perm.label}</p>
                     <p className="text-[12px] text-[#5E5E61]">{perm.description}</p>
@@ -160,7 +160,7 @@ export const AdminRolesPage: React.FC = () => {
                 type="button"
                 onClick={() => toggleModule(moduleName)}
                 aria-expanded={isOpen}
-                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left bg-[#FAFBF7] hover:bg-[#F2F6EB] transition-colors min-h-[52px]"
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left bg-[#FAFBF7] hover:bg-[#F2F6EC] transition-colors duration-150 min-h-[52px]"
               >
                 <div>
                   <h3 className="font-display font-bold text-heading-xs text-[#101410]">
@@ -178,7 +178,7 @@ export const AdminRolesPage: React.FC = () => {
               </button>
 
               {isOpen && (
-                <div className="divide-y divide-[#EFF3EB]">
+                <div className="divide-y divide-[#EDF1E9]">
                   {perms.map((perm) => (
                     <div key={perm.key} className="p-4 space-y-3">
                       <div>
@@ -193,7 +193,7 @@ export const AdminRolesPage: React.FC = () => {
                           return (
                             <div
                               key={roleKey}
-                              className="flex items-center justify-between gap-3 py-1 px-2.5 rounded-lg bg-[#FAFBF7] border border-[#EFF3EB]"
+                              className="flex items-center justify-between gap-3 py-1 px-2.5 rounded-[10px] bg-[#FAFBF7] border border-[#EDF1E9]"
                             >
                               <span className="text-[13px] font-medium text-[#101410]">
                                 {formatRoleLabel(roleKey)}

@@ -46,7 +46,7 @@ export const AdminSettingsPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
         <form
           onSubmit={handleSave}
-          className="lg:col-span-8 min-w-0 bg-white border border-[#E3E9DD] rounded-[16px] p-4 sm:p-6 space-y-4"
+          className="lg:col-span-8 min-w-0 bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-6 space-y-4"
         >
           <h2 className="font-display font-bold text-heading-md text-[#101410]">
             Organization &amp; Support Defaults
@@ -78,7 +78,7 @@ export const AdminSettingsPage: React.FC = () => {
             onChange={(e) => setSlaHours(e.target.value)}
           />
 
-          <div className="pt-2 border-t border-[#EFF3EB] space-y-3">
+          <div className="pt-3 border-t border-[#EDF1E9] space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[14px] font-semibold text-[#101410]">
@@ -127,7 +127,7 @@ export const AdminSettingsPage: React.FC = () => {
         </form>
 
         <aside className="lg:col-span-4 min-w-0 space-y-4">
-          <div className="bg-white border border-[#E3E9DD] rounded-[16px] p-4 sm:p-5">
+          <div className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5">
             <h2 className="font-display font-bold text-heading-sm text-[#101410]">
               FastAPI Integration Readiness
             </h2>
@@ -138,7 +138,7 @@ export const AdminSettingsPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-white border border-[#F3C7C7] rounded-[16px] p-4 sm:p-5">
+          <div className="bg-white border border-[#F2C7C7] rounded-[14px] p-4 sm:p-5">
             <h2 className="font-display font-bold text-heading-sm text-[#101410]">
               Reset Local Demo State
             </h2>
@@ -152,7 +152,7 @@ export const AdminSettingsPage: React.FC = () => {
               startIcon={<RotateCcw className="w-4 h-4" />}
               onClick={() => setResetOpen(true)}
               sx={{
-                borderColor: '#F3C7C7',
+                borderColor: '#F2C7C7',
                 color: '#C74646',
                 '&:hover': { borderColor: '#C74646', backgroundColor: '#FCEAEA' },
               }}

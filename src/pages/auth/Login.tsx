@@ -51,21 +51,21 @@ export const LoginPage: React.FC = () => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28 }}
-      className="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start"
+      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+      className="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-start"
     >
       {/* Sign-in Card: Full width below 768px, centered via fluid grid tracks on md+ */}
-      <section className="col-span-1 md:col-start-3 md:col-span-8 lg:col-start-4 lg:col-span-6 w-full min-w-0 bg-white border border-[#E3E9DD] rounded-2xl p-5 sm:p-8 grid grid-cols-1 gap-6">
+      <section className="col-span-1 md:col-start-3 md:col-span-8 lg:col-start-4 lg:col-span-6 w-full min-w-0 bg-white border border-[#E3E9DD] rounded-[16px] p-5 sm:p-7 grid grid-cols-1 gap-5">
         <div className="grid grid-cols-1 gap-2">
-          <span className="justify-self-start inline-flex items-center px-3 py-1 rounded-full bg-[#DAE7C7] text-[#08482D] text-xs font-medium mb-1">
+          <span className="justify-self-start inline-flex items-center px-3 py-1 rounded-full bg-[#DAE7C7] text-[#08482D] text-xs font-medium mb-0.5">
             Single-Company HR Workspace
           </span>
           <h1 className="font-display font-bold text-heading-hero text-[#101410] text-balance break-anywhere">
             Sign in to HR Clause
           </h1>
-          <p className="text-sm sm:text-base text-[#5E5E61] leading-relaxed">
+          <p className="text-sm text-[#5E5E61] leading-relaxed">
             Use your Google account to securely access approved company policies, saved AI
             conversations, and HR support tickets.
           </p>
@@ -115,31 +115,31 @@ export const LoginPage: React.FC = () => {
       </section>
 
       {/* Workspace Highlights */}
-      <section className="col-span-1 md:col-span-12 w-full min-w-0 bg-[#FAFBF7] border border-[#E3E9DD] rounded-2xl p-5 sm:p-7 grid grid-cols-1 gap-4">
+      <section className="col-span-1 md:col-span-12 w-full min-w-0 bg-[#FAFBF7] border border-[#E3E9DD] rounded-[14px] p-5 sm:p-6 grid grid-cols-1 gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1">
           <h2 className="font-display font-bold text-heading-lg text-[#101410]">
             What awaits inside your portal
           </h2>
-          <span className="font-note text-2xl text-[#08482D] -rotate-2 justify-self-start sm:justify-self-end">
+          <span className="font-note text-xl text-[#08482D] -rotate-2 justify-self-start sm:justify-self-end">
             Synced in real time
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
           {WORKSPACE_HIGHLIGHTS.map((item) => (
             <div
               key={item.title}
-              className="w-full h-full min-w-0 bg-white border border-[#E3E9DD] rounded-xl p-4 grid grid-cols-1 content-start gap-2.5"
+              className="w-full h-full min-w-0 bg-white border border-[#E3E9DD] rounded-[12px] p-4 grid grid-cols-1 content-start gap-2.5 transition-all duration-200 hover:border-[#CFD9C6] hover:shadow-[0_6px_18px_rgba(8,72,45,0.06)]"
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-[#EAF2DF] text-[#08482D] grid place-items-center shrink-0">
+                <div className="w-9 h-9 rounded-[10px] bg-[#EAF2DF] text-[#08482D] grid place-items-center shrink-0">
                   {item.icon}
                 </div>
-                <p className="text-sm sm:text-base font-semibold text-[#101410] leading-snug">
+                <p className="text-sm font-semibold text-[#101410] leading-snug">
                   {item.title}
                 </p>
               </div>
-              <p className="text-xs sm:text-sm text-[#5E5E61] leading-relaxed">
+              <p className="text-[13px] text-[#5E5E61] leading-relaxed">
                 {item.description}
               </p>
             </div>

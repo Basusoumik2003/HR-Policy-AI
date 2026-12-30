@@ -47,17 +47,17 @@ export const EmployeeDashboard: React.FC = () => {
       className="space-y-6"
     >
       {/* Hero AI Search Card */}
-      <section className="bg-white border border-[#DCE6D2] rounded-[18px] p-5 sm:p-8 relative overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      <section className="bg-white border border-[#E3E9DD] rounded-[14px] p-5 sm:p-6 relative overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DAE7C7] text-[#08482D] text-[12px] sm:text-[12.5px] font-medium mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF2DF] text-[#08482D] text-xs font-medium mb-2.5">
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
               AI HR Policy Assistant
             </span>
             <h1 className="font-display font-bold text-heading-display text-[#101410] break-anywhere">
               Good morning, {firstName}!
             </h1>
-            <p className="text-[14px] sm:text-[15px] text-[#5E5E61] mt-1.5 leading-relaxed">
+            <p className="text-sm text-[#5E5E61] mt-1 leading-relaxed">
               How can we help you with your workplace policies today?
             </p>
           </div>
@@ -67,18 +67,18 @@ export const EmployeeDashboard: React.FC = () => {
         </div>
 
         <form onSubmit={handleSubmit} className="relative">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 p-2 rounded-[16px] bg-[#F5F8EF] border border-[#CFD9C6] focus-within:border-[#08482D] focus-within:bg-white transition-colors">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 p-1.5 rounded-[14px] bg-[#F5F8EF] border border-[#CFD9C6] focus-within:border-[#08482D] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#08482D]/10 transition-all duration-150">
             <input
               type="text"
               aria-label="Ask a question about company HR policies"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask anything about company HR policies..."
-              className="w-full sm:flex-1 min-w-0 min-h-[44px] bg-transparent px-3 py-2 text-[15px] text-[#101410] placeholder:text-[#70756F] focus:outline-none"
+              className="w-full sm:flex-1 min-w-0 min-h-[42px] bg-transparent px-3 py-1.5 text-sm text-[#101410] placeholder:text-[#6F7570] focus:outline-none"
             />
             <button
               type="submit"
-              className="w-full sm:w-auto min-h-[46px] sm:min-h-[44px] px-5 rounded-full bg-[#08482D] hover:bg-[#0A5B39] text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors shrink-0"
+              className="w-full sm:w-auto min-h-[42px] px-5 rounded-full bg-[#08482D] hover:bg-[#0A5B39] active:scale-[0.985] text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-all duration-150 shrink-0"
             >
               <span>Ask Assistant</span>
               <Send className="w-4 h-4" />
@@ -94,7 +94,7 @@ export const EmployeeDashboard: React.FC = () => {
                 key={q}
                 type="button"
                 onClick={() => askAssistant(q)}
-                className="px-3.5 py-2 rounded-full bg-[#F5F8EF] hover:bg-[#DAE7C7] border border-[#E3E9DD] text-[13px] font-medium text-[#101410] hover:text-[#08482D] transition-colors text-left whitespace-nowrap shrink-0 sm:whitespace-normal"
+                className="px-3.5 py-1.5 rounded-full bg-[#F5F8EF] hover:bg-[#EAF2DF] hover:border-[#CFD9C6] border border-[#E3E9DD] text-[13px] font-medium text-[#101410] hover:text-[#08482D] transition-colors duration-150 text-left whitespace-nowrap shrink-0 sm:whitespace-normal"
               >
                 {q}
               </button>
@@ -157,7 +157,7 @@ export const EmployeeDashboard: React.FC = () => {
               </button>
             </div>
 
-            <div className="divide-y divide-[#EFF3EB]">
+            <div className="divide-y divide-[#EDF1E9]">
               {conversations.slice(0, 4).map((conv) => {
                 const lastMsg = conv.messages[conv.messages.length - 1];
                 return (
@@ -167,7 +167,7 @@ export const EmployeeDashboard: React.FC = () => {
                     onClick={() =>
                       navigate('/employee/assistant', { state: { conversationId: conv.id } })
                     }
-                    className="w-full text-left py-3 first:pt-0 last:pb-0 hover:bg-[#FAFBF7] px-2 rounded-xl transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-1.5 sm:gap-3"
+                    className="w-full text-left py-3 first:pt-0 last:pb-0 hover:bg-[#F2F6EC] px-2 -mx-2 rounded-[10px] transition-colors duration-150 flex flex-col sm:flex-row sm:items-start justify-between gap-1.5 sm:gap-3"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-[14px] font-semibold text-[#101410] truncate">
@@ -205,13 +205,13 @@ export const EmployeeDashboard: React.FC = () => {
               </button>
             </div>
 
-            <div className="divide-y divide-[#EFF3EB]">
+            <div className="divide-y divide-[#EDF1E9]">
               {myTickets.slice(0, 3).map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => navigate('/employee/tickets', { state: { ticketId: t.id } })}
-                  className="w-full text-left py-3 first:pt-0 last:pb-0 hover:bg-[#FAFBF7] px-2 rounded-xl transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3"
+                  className="w-full text-left py-3 first:pt-0 last:pb-0 hover:bg-[#F2F6EC] px-2 -mx-2 rounded-[10px] transition-colors duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -235,7 +235,7 @@ export const EmployeeDashboard: React.FC = () => {
 
         {/* Right: FAQs & HR Announcements */}
         <div className="lg:col-span-5 space-y-6">
-          <section className="bg-white border border-[#E3E9DD] rounded-[14px] p-5">
+          <section className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5">
             <h2 className="font-display font-bold text-heading-md text-[#101410] mb-3.5">
               Frequently Asked Questions
             </h2>
@@ -245,32 +245,32 @@ export const EmployeeDashboard: React.FC = () => {
                   key={faq.question}
                   type="button"
                   onClick={() => askAssistant(faq.prompt)}
-                  className="w-full text-left p-3 rounded-[12px] bg-[#FAFBF7] hover:bg-[#EDF3E4] border border-[#E3E9DD] transition-colors flex items-center justify-between gap-2 group"
+                  className="w-full text-left p-3 rounded-[12px] bg-[#FAFBF7] hover:bg-[#EDF3E4] hover:border-[#CFD9C6] border border-[#E3E9DD] transition-colors duration-150 flex items-center justify-between gap-2 group"
                 >
                   <div>
-                    <p className="text-[13.5px] font-medium text-[#101410] group-hover:text-[#08482D]">
+                    <p className="text-[13px] font-medium text-[#101410] group-hover:text-[#08482D]">
                       {faq.question}
                     </p>
-                    <p className="text-[11.5px] text-[#5E5E61] mt-0.5">{faq.category}</p>
+                    <p className="text-xs text-[#6F7570] mt-0.5">{faq.category}</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#5E5E61] group-hover:text-[#08482D] shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-[#6F7570] group-hover:text-[#08482D] group-hover:translate-x-0.5 transition-all duration-150 shrink-0" />
                 </button>
               ))}
             </div>
           </section>
 
-          <section className="bg-white border border-[#E3E9DD] rounded-[14px] p-5">
+          <section className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 sm:p-5">
             <div className="flex items-center gap-2 mb-3.5">
               <Megaphone className="w-4 h-4 text-[#08482D]" />
               <h2 className="font-display font-bold text-heading-md text-[#101410]">
                 HR Announcements
               </h2>
             </div>
-            <div className="space-y-3.5">
+            <div className="space-y-3">
               {HR_ANNOUNCEMENTS.map((ann) => (
                 <div
                   key={ann.id}
-                  className="pb-3.5 border-b border-[#EFF3EB] last:border-b-0 last:pb-0"
+                  className="pb-3 border-b border-[#EDF1E9] last:border-b-0 last:pb-0"
                 >
                   <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#5E5E61]">
                     <span className="font-medium text-[#08482D]">{ann.category}</span>

@@ -55,7 +55,7 @@ export const FormDialog: React.FC<FormDialogProps> = ({
             {title}
           </span>
           {subtitle && (
-            <span className="text-[12.5px] sm:text-[13px] font-normal text-[#5E5E61] block mt-1 break-anywhere">
+            <span className="text-[13px] font-normal text-[#5E5E61] block mt-0.5 break-anywhere leading-snug">
               {subtitle}
             </span>
           )}
@@ -65,10 +65,10 @@ export const FormDialog: React.FC<FormDialogProps> = ({
           onClick={onClose}
           sx={{
             color: '#5E5E61',
-            width: 40,
-            height: 40,
+            width: 36,
+            height: 36,
             flexShrink: 0,
-            mt: -0.5,
+            mt: -0.25,
             mr: -0.5,
             '&:hover': { backgroundColor: '#EDF3E4', color: '#08482D' },
           }}

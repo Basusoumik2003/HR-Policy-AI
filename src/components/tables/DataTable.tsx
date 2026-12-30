@@ -77,7 +77,6 @@ export function DataTable<T>({
 
   return (
     <div className="min-w-0">
-      {/* Mobile Card View (< 768px) when renderMobileCard is provided */}
       {renderMobileCard && (
         <div className="md:hidden space-y-3">
           {visibleRows.map((row) => (
@@ -96,7 +95,6 @@ export function DataTable<T>({
         </div>
       )}
 
-      {/* Tablet & Desktop Table View */}
       <div
         className={`${
           renderMobileCard ? 'hidden md:block' : 'block'
@@ -110,7 +108,7 @@ export function DataTable<T>({
                   <th
                     key={col.key}
                     style={{ width: col.width }}
-                    className={`px-4 py-3 text-[12px] font-semibold text-[#5E5E61] whitespace-nowrap ${
+                    className={`px-4 py-3 text-xs font-semibold uppercase tracking-[0.03em] text-[#5E5E61] whitespace-nowrap ${
                       col.hideOnTablet ? 'hidden lg:table-cell' : ''
                     } ${
                       col.align === 'right'
@@ -124,7 +122,7 @@ export function DataTable<T>({
                       <button
                         type="button"
                         onClick={() => handleSort(col)}
-                        className="inline-flex items-center gap-1 hover:text-[#08482D] transition-colors"
+                        className="inline-flex items-center gap-1 uppercase hover:text-[#08482D] transition-colors duration-150"
                       >
                         <span>{col.header}</span>
                         {sortKey === col.key ? (
@@ -144,19 +142,19 @@ export function DataTable<T>({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E3E9DD]">
+            <tbody className="divide-y divide-[#EDF1E9]">
               {visibleRows.map((row) => (
                 <tr
                   key={getRowKey(row)}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
-                  className={`transition-colors ${
-                    onRowClick ? 'cursor-pointer hover:bg-[#F7FAF2]' : 'hover:bg-[#FAFBF7]'
+                  className={`transition-colors duration-150 ${
+                    onRowClick ? 'cursor-pointer hover:bg-[#F2F6EC]' : 'hover:bg-[#FAFBF7]'
                   }`}
                 >
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className={`px-4 py-3.5 text-[13.5px] text-[#101410] align-middle ${
+                      className={`px-4 py-3 text-sm text-[#101410] align-middle ${
                         col.hideOnTablet ? 'hidden lg:table-cell' : ''
                       } ${
                         col.align === 'right'

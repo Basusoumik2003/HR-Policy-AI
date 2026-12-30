@@ -27,10 +27,10 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
       <div className="px-4 py-3 bg-[#FAFBF7] border-b border-[#E3E9DD] flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <FileText className="w-4 h-4 text-[#08482D] shrink-0" />
-          <span className="text-[13.5px] font-semibold text-[#101410] truncate">
+          <span className="text-sm font-semibold text-[#101410] truncate">
             {document.name}
           </span>
-          <span className="text-[12px] text-[#5E5E61] tabular-nums shrink-0">
+          <span className="text-xs text-[#6F7570] tabular-nums shrink-0">
             v{document.version}
           </span>
         </div>
@@ -38,16 +38,16 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
       </div>
 
       {document.samplePages.length > 1 && (
-        <div className="px-4 py-2 bg-[#F5F8EF] border-b border-[#E3E9DD] flex items-center gap-1.5 overflow-x-auto">
+        <div className="px-4 py-2.5 bg-[#F5F8EF] border-b border-[#E3E9DD] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {document.samplePages.map((pg, idx) => (
             <button
               key={pg.pageNumber}
               type="button"
               onClick={() => setPageIdx(idx)}
-              className={`px-3 py-1 rounded-full text-[12px] font-medium transition-colors whitespace-nowrap ${
+              className={`h-8 px-3 rounded-full text-xs font-medium transition-colors duration-150 whitespace-nowrap ${
                 idx === pageIdx
                   ? 'bg-[#08482D] text-white'
-                  : 'bg-white border border-[#E3E9DD] text-[#5E5E61] hover:text-[#101410]'
+                  : 'bg-white border border-[#E3E9DD] text-[#5E5E61] hover:border-[#CFD9C6] hover:text-[#101410]'
               }`}
             >
               Page {pg.pageNumber} · {pg.section}
@@ -56,9 +56,9 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
         </div>
       )}
 
-      <div className="p-3.5 sm:p-6 bg-[#FAFBF7] flex-1">
+      <div className="p-4 sm:p-6 bg-[#FAFBF7] flex-1">
         <div className="bg-white border border-[#E3E9DD] rounded-[12px] p-4 sm:p-6 max-w-2xl mx-auto">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#5E5E61] pb-3 mb-4 border-b border-[#EFF3EB]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6F7570] pb-3 mb-4 border-b border-[#EDF1E9]">
             <span className="inline-flex items-center gap-1.5 font-medium text-[#08482D]">
               <BookOpen className="w-3.5 h-3.5 shrink-0" />
               <span>{activePage?.section || 'Policy Excerpt'}</span>
@@ -66,11 +66,11 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             <span className="tabular-nums">Page {activePage?.pageNumber ?? 1}</span>
           </div>
 
-          <p className="text-[14px] sm:text-[14.5px] text-[#101410] leading-[1.75] whitespace-pre-line break-anywhere">
+          <p className="text-sm text-[#101410] leading-[1.7] whitespace-pre-line break-anywhere">
             {activePage?.content || document.description}
           </p>
 
-          <div className="mt-6 pt-3 border-t border-[#EFF3EB] flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#5E5E61]">
+          <div className="mt-6 pt-3 border-t border-[#EDF1E9] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6F7570]">
             <span>Illustrative Mock Policy Preview · {document.category}</span>
             <span className="tabular-nums">Effective {document.effectiveDate}</span>
           </div>

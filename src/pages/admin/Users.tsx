@@ -192,7 +192,7 @@ export const AdminUsersPage: React.FC = () => {
             title="Edit User"
             aria-label={`Edit ${u.name}`}
             onClick={() => openEdit(u)}
-            className="p-1.5 rounded-lg text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D]"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-[8px] text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D] transition-colors duration-150"
           >
             <Pencil className="w-4 h-4" />
           </button>
@@ -201,7 +201,7 @@ export const AdminUsersPage: React.FC = () => {
             title={u.status === 'Active' ? 'Deactivate User' : 'Reactivate User'}
             aria-label={u.status === 'Active' ? `Deactivate ${u.name}` : `Reactivate ${u.name}`}
             onClick={() => setStatusTarget(u)}
-            className={`p-1.5 rounded-lg ${
+            className={`w-8 h-8 inline-flex items-center justify-center rounded-[8px] transition-colors duration-150 ${
               u.status === 'Active'
                 ? 'text-[#5E5E61] hover:bg-[#FCEAEA] hover:text-[#C74646]'
                 : 'text-[#238653] hover:bg-[#E6F4EC]'
@@ -219,7 +219,7 @@ export const AdminUsersPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="User Management"
         subtitle="Manage employee directory accounts, portal roles, and active status."
@@ -273,7 +273,7 @@ export const AdminUsersPage: React.FC = () => {
         getRowKey={(u) => u.id}
         pageSize={8}
         renderMobileCard={(u) => (
-          <div className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 space-y-3">
+          <div className="bg-white border border-[#E3E9DD] rounded-[14px] p-4 space-y-3 transition-[border-color,box-shadow] duration-200 hover:border-[#CFD9C6] hover:shadow-[0_6px_18px_rgba(8,72,45,0.06)]">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3 min-w-0">
                 <UserAvatar name={u.name} color={u.avatarColor} size={40} />
@@ -315,7 +315,7 @@ export const AdminUsersPage: React.FC = () => {
               </span>
             </div>
 
-            <dl className="grid grid-cols-2 gap-2 text-[12px] pt-2.5 border-t border-[#EFF3EB]">
+            <dl className="grid grid-cols-2 gap-2 text-[12px] pt-2.5 border-t border-[#EDF1E9]">
               <div>
                 <dt className="text-[#5E5E61]">Department</dt>
                 <dd className="font-medium text-[#101410] mt-0.5">{u.department}</dd>

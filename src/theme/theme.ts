@@ -2,12 +2,14 @@ import { createTheme } from '@mui/material/styles';
 import { COLORS } from './colors';
 import { TYPOGRAPHY } from './typography';
 
+const STANDARD_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
 export const appTheme = createTheme({
   palette: {
     mode: 'light',
     primary: {
       main: COLORS.primary,
-      dark: '#063621',
+      dark: COLORS.primaryDark,
       light: COLORS.mint,
       contrastText: COLORS.white,
     },
@@ -43,7 +45,7 @@ export const appTheme = createTheme({
       fontFamily: TYPOGRAPHY.fontDisplay,
       fontWeight: 700,
       fontSize: TYPOGRAPHY.fluidHeading.h1,
-      lineHeight: 1.15,
+      lineHeight: 1.18,
       letterSpacing: '-0.025em',
       color: COLORS.ink,
     },
@@ -51,7 +53,7 @@ export const appTheme = createTheme({
       fontFamily: TYPOGRAPHY.fontDisplay,
       fontWeight: 700,
       fontSize: TYPOGRAPHY.fluidHeading.h2,
-      lineHeight: 1.2,
+      lineHeight: 1.22,
       letterSpacing: '-0.02em',
       color: COLORS.ink,
     },
@@ -59,7 +61,7 @@ export const appTheme = createTheme({
       fontFamily: TYPOGRAPHY.fontDisplay,
       fontWeight: 700,
       fontSize: TYPOGRAPHY.fluidHeading.h3,
-      lineHeight: 1.25,
+      lineHeight: 1.26,
       letterSpacing: '-0.015em',
       color: COLORS.ink,
     },
@@ -67,27 +69,28 @@ export const appTheme = createTheme({
       fontFamily: TYPOGRAPHY.fontDisplay,
       fontWeight: 600,
       fontSize: TYPOGRAPHY.fluidHeading.h4,
-      lineHeight: 1.3,
+      lineHeight: 1.32,
       color: COLORS.ink,
     },
     body1: {
-      fontSize: '0.9375rem',
+      fontSize: '0.875rem',
       lineHeight: 1.55,
       color: COLORS.ink,
     },
     body2: {
-      fontSize: '0.875rem',
+      fontSize: '0.8125rem',
       lineHeight: 1.5,
       color: COLORS.muted,
     },
     caption: {
-      fontSize: '0.78rem',
+      fontSize: '0.75rem',
       color: COLORS.muted,
     },
     button: {
       textTransform: 'none',
       fontWeight: 500,
       fontSize: '0.875rem',
+      letterSpacing: '-0.005em',
     },
   },
   components: {
@@ -119,6 +122,7 @@ export const appTheme = createTheme({
           borderRadius: 14,
           border: `1px solid ${COLORS.border}`,
           backgroundColor: COLORS.white,
+          transition: `border-color 200ms ${STANDARD_EASE}, box-shadow 200ms ${STANDARD_EASE}`,
         },
       },
     },
@@ -133,7 +137,16 @@ export const appTheme = createTheme({
           paddingBlock: 8,
           minHeight: 40,
           fontWeight: 500,
+          fontSize: '0.875rem',
           whiteSpace: 'nowrap',
+          transition: `background-color 150ms ${STANDARD_EASE}, border-color 150ms ${STANDARD_EASE}, color 150ms ${STANDARD_EASE}, box-shadow 150ms ${STANDARD_EASE}, transform 120ms ${STANDARD_EASE}`,
+          '&:active:not(.Mui-disabled)': {
+            transform: 'scale(0.985)',
+          },
+          '&.Mui-focusVisible': {
+            outline: `2px solid ${COLORS.primary}`,
+            outlineOffset: 2,
+          },
           '@media (max-width: 600px)': {
             minHeight: 44,
             paddingInline: 16,
@@ -143,6 +156,7 @@ export const appTheme = createTheme({
           minHeight: 34,
           paddingInline: 14,
           paddingBlock: 5,
+          fontSize: '0.8125rem',
           '@media (max-width: 600px)': {
             minHeight: 38,
           },
@@ -163,22 +177,118 @@ export const appTheme = createTheme({
             backgroundColor: COLORS.primarySoft,
           },
         },
+        text: {
+          color: COLORS.primary,
+          '&:hover': {
+            backgroundColor: COLORS.primarySoft,
+          },
+        },
+      },
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 9999,
+          transition: `background-color 150ms ${STANDARD_EASE}, color 150ms ${STANDARD_EASE}`,
+          '&:hover': {
+            backgroundColor: COLORS.primarySoft,
+          },
+        },
       },
     },
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          borderRadius: 11,
+          borderRadius: 10,
           backgroundColor: COLORS.white,
+          fontSize: '0.875rem',
+          transition: `border-color 150ms ${STANDARD_EASE}, box-shadow 150ms ${STANDARD_EASE}`,
           '& .MuiOutlinedInput-notchedOutline': {
             borderColor: COLORS.border,
+            transition: `border-color 150ms ${STANDARD_EASE}`,
           },
           '&:hover .MuiOutlinedInput-notchedOutline': {
             borderColor: COLORS.borderStrong,
           },
+          '&.Mui-focused': {
+            boxShadow: '0 0 0 3px rgba(8, 72, 45, 0.1)',
+          },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
             borderColor: COLORS.primary,
-            borderWidth: 1.5,
+            borderWidth: 1,
+          },
+          '&.MuiInputBase-sizeSmall .MuiOutlinedInput-input': {
+            paddingBlock: 9,
+          },
+        },
+      },
+    },
+    MuiInputLabel: {
+      styleOverrides: {
+        root: {
+          fontSize: '0.875rem',
+          color: COLORS.muted,
+          '&.Mui-focused': {
+            color: COLORS.primary,
+          },
+        },
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          borderRadius: 14,
+          border: `1px solid ${COLORS.border}`,
+          boxShadow: '0 12px 32px rgba(16, 20, 16, 0.1)',
+          marginTop: 6,
+        },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          fontSize: '0.875rem',
+          borderRadius: 8,
+          marginInline: 6,
+          paddingBlock: 8,
+          transition: `background-color 150ms ${STANDARD_EASE}, color 150ms ${STANDARD_EASE}`,
+          '&:hover': {
+            backgroundColor: COLORS.primarySoft,
+          },
+          '&.Mui-selected': {
+            backgroundColor: COLORS.mintLight,
+            color: COLORS.primary,
+            fontWeight: 500,
+            '&:hover': {
+              backgroundColor: COLORS.mint,
+            },
+          },
+        },
+      },
+    },
+    MuiSwitch: {
+      styleOverrides: {
+        switchBase: {
+          '&.Mui-checked': {
+            color: COLORS.white,
+            '& + .MuiSwitch-track': {
+              backgroundColor: COLORS.primary,
+              opacity: 1,
+            },
+          },
+        },
+        track: {
+          backgroundColor: COLORS.borderStrong,
+          opacity: 1,
+        },
+      },
+    },
+    MuiCheckbox: {
+      styleOverrides: {
+        root: {
+          color: COLORS.borderStrong,
+          '&.Mui-checked': {
+            color: COLORS.primary,
           },
         },
       },
@@ -186,9 +296,10 @@ export const appTheme = createTheme({
     MuiDialog: {
       styleOverrides: {
         paper: {
-          borderRadius: 18,
+          borderRadius: 16,
           border: `1px solid ${COLORS.border}`,
           backgroundColor: COLORS.white,
+          boxShadow: '0 18px 48px rgba(16, 20, 16, 0.14)',
           maxHeight: 'calc(100dvh - 24px)',
           '@media (max-width: 600px)': {
             margin: 12,
@@ -211,18 +322,54 @@ export const appTheme = createTheme({
         },
       },
     },
+    MuiTabs: {
+      styleOverrides: {
+        indicator: {
+          backgroundColor: COLORS.primary,
+          height: 2,
+          borderRadius: 9999,
+        },
+      },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: {
+          textTransform: 'none',
+          fontWeight: 500,
+          fontSize: '0.875rem',
+          minHeight: 40,
+          color: COLORS.muted,
+          transition: `color 150ms ${STANDARD_EASE}`,
+          '&.Mui-selected': {
+            color: COLORS.primary,
+            fontWeight: 600,
+          },
+        },
+      },
+    },
     MuiTableCell: {
       styleOverrides: {
         root: {
-          borderBottomColor: COLORS.border,
+          borderBottomColor: COLORS.borderSubtle,
           fontSize: '0.875rem',
+          padding: '12px 16px',
         },
         head: {
           fontWeight: 600,
-          fontSize: '0.78rem',
+          fontSize: '0.75rem',
           color: COLORS.muted,
-          backgroundColor: '#FAFBF7',
-          letterSpacing: '0.01em',
+          backgroundColor: COLORS.surfaceSubtle,
+          borderBottomColor: COLORS.border,
+          letterSpacing: '0.02em',
+          textTransform: 'uppercase',
+          padding: '11px 16px',
+        },
+      },
+    },
+    MuiTableRow: {
+      styleOverrides: {
+        root: {
+          transition: `background-color 150ms ${STANDARD_EASE}`,
         },
       },
     },
@@ -232,6 +379,7 @@ export const appTheme = createTheme({
           backgroundColor: COLORS.ink,
           fontSize: '0.75rem',
           borderRadius: 8,
+          padding: '6px 10px',
         },
       },
     },

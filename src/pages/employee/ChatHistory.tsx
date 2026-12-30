@@ -63,7 +63,7 @@ export const ChatHistoryPage: React.FC = () => {
   }, [filtered]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Chat History"
         subtitle="Revisit past HR policy questions, rename threads, or pick up where you left off."
@@ -105,13 +105,13 @@ export const ChatHistoryPage: React.FC = () => {
               <h2 className="text-heading-overline font-semibold uppercase text-[#5E5E61] mb-2.5">
                 {group.label}
               </h2>
-              <div className="bg-white border border-[#E3E9DD] rounded-[14px] divide-y divide-[#EFF3EB] overflow-hidden">
+              <div className="bg-white border border-[#E3E9DD] rounded-[14px] divide-y divide-[#EDF1E9] overflow-hidden">
                 {group.items.map((conv) => {
                   const lastMsg = conv.messages[conv.messages.length - 1];
                   return (
                     <div
                       key={conv.id}
-                      className="p-4 hover:bg-[#FAFBF7] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-4 hover:bg-[#F2F6EC]/60 transition-colors duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="flex items-start justify-between gap-2 min-w-0 flex-1">
                         <button
@@ -132,7 +132,7 @@ export const ChatHistoryPage: React.FC = () => {
                           <p className="text-[13.5px] text-[#5E5E61] truncate mt-1">
                             {lastMsg?.content || 'Empty conversation'}
                           </p>
-                          <p className="text-[12px] text-[#7A807A] mt-1 tabular-nums">
+                          <p className="text-[12px] text-[#6F7570] mt-1 tabular-nums">
                             Updated {formatDateTime(conv.updatedAt)} · {conv.messages.length} messages
                           </p>
                         </button>
@@ -189,7 +189,7 @@ export const ChatHistoryPage: React.FC = () => {
                             setRenameTarget(conv);
                             setRenameValue(conv.title);
                           }}
-                          className="p-2 rounded-full text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D] transition-colors"
+                          className="w-9 h-9 rounded-full text-[#5E5E61] hover:bg-[#EDF3E4] hover:text-[#08482D] inline-flex items-center justify-center transition-colors duration-150"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -197,7 +197,7 @@ export const ChatHistoryPage: React.FC = () => {
                           type="button"
                           aria-label="Delete conversation"
                           onClick={() => setDeleteTarget(conv)}
-                          className="p-2 rounded-full text-[#5E5E61] hover:bg-[#FCEAEA] hover:text-[#C74646] transition-colors"
+                          className="w-9 h-9 rounded-full text-[#5E5E61] hover:bg-[#FCEAEA] hover:text-[#C74646] inline-flex items-center justify-center transition-colors duration-150"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

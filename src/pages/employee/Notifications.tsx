@@ -18,7 +18,7 @@ export const EmployeeNotificationsPage: React.FC = () => {
   const visible = filter === 'unread' ? scoped.filter((n) => !n.read) : scoped;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Notifications"
         subtitle="Stay updated on HR ticket replies and newly published company policy revisions."
@@ -44,10 +44,10 @@ export const EmployeeNotificationsPage: React.FC = () => {
             key={tab}
             type="button"
             onClick={() => setFilter(tab)}
-            className={`px-4 py-2 rounded-full text-[13px] font-medium capitalize transition-colors ${
+            className={`h-9 px-4 rounded-full text-[13px] font-medium capitalize transition-colors duration-150 ${
               filter === tab
                 ? 'bg-[#08482D] text-white'
-                : 'bg-white border border-[#E3E9DD] text-[#5E5E61] hover:text-[#101410]'
+                : 'bg-white border border-[#E3E9DD] text-[#5E5E61] hover:border-[#CFD9C6] hover:text-[#101410]'
             }`}
           >
             {tab}
@@ -62,7 +62,7 @@ export const EmployeeNotificationsPage: React.FC = () => {
           icon={<Bell className="w-5 h-5" />}
         />
       ) : (
-        <div className="bg-white border border-[#E3E9DD] rounded-[14px] divide-y divide-[#EFF3EB] overflow-hidden">
+        <div className="bg-white border border-[#E3E9DD] rounded-[14px] divide-y divide-[#EDF1E9] overflow-hidden">
           {visible.map((item) => (
             <button
               key={item.id}
@@ -71,8 +71,8 @@ export const EmployeeNotificationsPage: React.FC = () => {
                 markNotificationRead(item.id);
                 navigate(item.linkTo);
               }}
-              className={`w-full text-left p-4 hover:bg-[#FAFBF7] transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-4 ${
-                item.read ? 'opacity-80' : 'bg-[#F9FCF5]'
+              className={`w-full text-left p-4 hover:bg-[#F2F6EC] transition-colors duration-150 flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-4 ${
+                item.read ? 'opacity-80' : 'bg-[#FAFBF7]'
               }`}
             >
               <div className="min-w-0 flex-1">

@@ -120,7 +120,7 @@ export const AdminQueriesPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Employee Queries"
         subtitle="Audit policy questions, citation accuracy, and escalations across supported languages."
@@ -268,8 +268,8 @@ export const AdminQueriesPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-3.5 sm:p-4 rounded-[12px] bg-[#F7FAF2] border border-[#DCE6D2]">
-              <p className="text-[12px] font-semibold text-[#08482D] mb-1">Retrieved Source</p>
+            <div className="p-4 rounded-[12px] bg-[#FAFBF7] border border-[#E3E9DD]">
+              <p className="text-xs font-semibold text-[#08482D] mb-1">Retrieved Source</p>
               {activeSelected.source ? (
                 <div className="text-[13.5px] text-[#101410] break-anywhere">
                   <p className="font-semibold">
@@ -289,7 +289,7 @@ export const AdminQueriesPage: React.FC = () => {
               <strong>Conversation Context:</strong> {activeSelected.conversationContext}
             </div>
 
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-[#EFF3EB]">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-[#EDF1E9]">
               <Button
                 variant="outlined"
                 startIcon={<Flag className="w-4 h-4" />}

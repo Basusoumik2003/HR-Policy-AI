@@ -250,7 +250,7 @@ export const AdminTicketsPage: React.FC = () => {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="HR Ticket Management"
         subtitle="Triage employee requests, coordinate internal HR notes, reassign owners, and resolve cases."
@@ -269,7 +269,7 @@ export const AdminTicketsPage: React.FC = () => {
           type="button"
           onClick={() => setMobileFiltersOpen(true)}
           aria-expanded={mobileFiltersOpen}
-          className="inline-flex items-center gap-1.5 h-[42px] px-3.5 rounded-[11px] bg-white border border-[#E3E9DD] text-[13px] font-semibold text-[#101410] hover:border-[#08482D] shrink-0"
+          className="control-field inline-flex items-center gap-1.5 px-3.5 text-[13px] font-semibold text-[#101410] shrink-0"
         >
           <SlidersHorizontal className="w-4 h-4 text-[#08482D]" />
           <span>Filters</span>
@@ -370,7 +370,7 @@ export const AdminTicketsPage: React.FC = () => {
               <p className="text-[12.5px] text-[#5E5E61] mt-0.5">{t.category}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-[12px] pt-2.5 border-t border-[#EFF3EB]">
+            <div className="grid grid-cols-2 gap-2 text-xs pt-2.5 border-t border-[#EDF1E9]">
               <div>
                 <p className="text-[#5E5E61]">Employee</p>
                 <p className="font-semibold text-[#101410] truncate">{t.employeeName}</p>
@@ -450,9 +450,9 @@ export const AdminTicketsPage: React.FC = () => {
 
               <form
                 onSubmit={handleSendReply}
-                className={`p-3.5 sm:p-4 rounded-[14px] border space-y-3 ${
+                className={`p-4 rounded-[14px] border space-y-3 ${
                   replyMode === 'internal'
-                    ? 'bg-[#FDF4E3] border-[#F2DFB5]'
+                    ? 'bg-[#FDF4E3] border-[#F0DCB3]'
                     : 'bg-[#FAFBF7] border-[#E3E9DD]'
                 }`}
               >
