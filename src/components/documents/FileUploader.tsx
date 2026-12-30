@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { AlertTriangle, FileText, UploadCloud, X } from 'lucide-react';
 
 export interface SelectedUploadFile {
+  file: File;
   name: string;
   sizeBytes: number;
   sizeLabel: string;
@@ -50,6 +51,7 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
       return;
     }
     onSelectFile({
+      file,
       name: file.name,
       sizeBytes: file.size,
       sizeLabel: formatSize(file.size),

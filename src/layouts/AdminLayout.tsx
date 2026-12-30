@@ -97,6 +97,11 @@ export const AdminLayout: React.FC = () => {
           icon: <Users className="w-[18px] h-[18px]" />,
         },
         {
+          label: 'Teams',
+          to: '/admin/teams',
+          icon: <Users className="w-[18px] h-[18px]" />,
+        },
+        {
           label: 'Roles & Permissions',
           to: '/admin/roles',
           icon: <Shield className="w-[18px] h-[18px]" />,

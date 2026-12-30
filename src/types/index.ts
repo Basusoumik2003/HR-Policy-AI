@@ -214,6 +214,16 @@ export interface PermissionItem {
 
 export type RolePermissionsMatrix = Record<UserRole, Record<string, boolean>>;
 
+export interface Team {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  createdBy: string;
+  memberCount: number;
+  createdAt: string;
+}
+
 export interface AuditLogEntry {
   id: string;
   user: string;

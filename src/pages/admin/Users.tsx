@@ -28,6 +28,7 @@ const userSchema = z.object({
   designation: z.string().min(2, 'Designation is required'),
   reportingManager: z.string().min(2, 'Reporting manager is required'),
   role: z.enum(['employee', 'hr_admin', 'super_admin']),
+  password: z.string().optional(),
 });
 
 type UserFormValues = z.infer<typeof userSchema>;
@@ -79,6 +80,7 @@ export const AdminUsersPage: React.FC = () => {
       designation: '',
       reportingManager: 'Maya Lin',
       role: 'employee',
+      password: '',
     },
   });
 
@@ -92,6 +94,7 @@ export const AdminUsersPage: React.FC = () => {
       designation: '',
       reportingManager: 'Maya Lin',
       role: 'employee',
+      password: '',
     });
     setFormOpen(true);
   };
@@ -106,19 +109,23 @@ export const AdminUsersPage: React.FC = () => {
       designation: user.designation,
       reportingManager: user.reportingManager,
       role: user.role,
+      password: '',
     });
     setFormOpen(true);
   };
 
   const onSubmit = (values: UserFormValues) => {
     if (editingUser) {
-      updateUser(editingUser.id, values);
+      const { password: _password, ...profilePatch } = values;
+      updateUser(editingUser.id, profilePatch);
     } else {
+      if (!values.password || values.password.length < 8) return;
       addUser({
         ...values,
         joiningDate: new Date().toISOString().slice(0, 10),
         status: 'Active',
         preferredLanguage: 'English',
+        password: values.password!,
       });
     }
     setFormOpen(false);
@@ -380,6 +387,8 @@ export const AdminUsersPage: React.FC = () => {
             error={Boolean(errors.email)}
             helperText={errors.email?.message}
           />
+
+          {!editingUser && <TextField fullWidth size="small" label="Temporary Password" type="password" {...register('password')} inputProps={{ minLength: 8 }} helperText="The user should change this password after first sign-in." />}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <TextField

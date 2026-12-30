@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
 import { motion } from 'framer-motion';
 import { CheckCircle2, FileCheck2, Lock, MessageSquareText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -20,14 +21,16 @@ const WORKSPACE_HIGHLIGHTS = [
   {
     icon: <Lock className="w-4 h-4" />,
     title: 'Verified Identity & Access Control',
-    description: 'Google Sign-In secures private HR tickets, profile preferences, and admin controls.',
+    description: 'Secure sign-in protects private HR tickets, profile preferences, and admin controls.',
   },
 ];
 
 export const LoginPage: React.FC = () => {
-  const { authReady, isAuthenticated, currentRole, signInWithGoogle } = useApp();
+  const { authReady, isAuthenticated, currentRole, signIn } = useApp();
   const navigate = useNavigate();
   const [signingIn, setSigningIn] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   useEffect(() => {
     if (authReady && isAuthenticated) {
@@ -37,10 +40,11 @@ export const LoginPage: React.FC = () => {
     }
   }, [authReady, isAuthenticated, currentRole, navigate]);
 
-  const handleGoogleSignIn = async () => {
+  const handleSignIn = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (signingIn) return;
     setSigningIn(true);
-    const role = await signInWithGoogle();
+    const role = await signIn(email, password);
     setSigningIn(false);
     if (role) {
       navigate(role === 'employee' ? '/employee/dashboard' : '/admin/dashboard', {
@@ -66,18 +70,19 @@ export const LoginPage: React.FC = () => {
             Sign in to HR Clause
           </h1>
           <p className="text-sm text-[#5E5E61] leading-relaxed">
-            Use your Google account to securely access approved company policies, saved AI
+            Sign in securely to access approved company policies, saved AI
             conversations, and HR support tickets.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5">
+        <form className="grid grid-cols-1 gap-3.5" onSubmit={handleSignIn}>
+          <TextField label="Work email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required fullWidth />
+          <TextField label="Password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" inputProps={{ minLength: 8 }} required fullWidth />
           <Button
-            type="button"
+            type="submit"
             variant="contained"
             fullWidth
             disabled={signingIn || !authReady}
-            onClick={handleGoogleSignIn}
             sx={{
               minHeight: '3.25rem',
               py: 1.5,
@@ -90,16 +95,10 @@ export const LoginPage: React.FC = () => {
             }}
           >
             {signingIn ? (
-              <Loader size="sm" tone="light" label="Signing in with Google…" />
+              <Loader size="sm" tone="light" label="Signing in…" />
             ) : (
               <span className="inline-flex items-center justify-center gap-2.5">
-                <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#FFFFFF"
-                    d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.38-1.56 4.05-5.27 4.05-3.17 0-5.76-2.62-5.76-5.85s2.59-5.85 5.76-5.85c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.78 3.91 14.68 3 12.17 3 7.1 3 3 7.1 3 12.28s4.1 9.28 9.17 9.28c5.3 0 8.81-3.73 8.81-8.98 0-.6-.06-1.06-.15-1.48h.52z"
-                  />
-                </svg>
-                <span>Continue with Google</span>
+                <span>Sign in to workspace</span>
               </span>
             )}
           </Button>
@@ -111,7 +110,7 @@ export const LoginPage: React.FC = () => {
               account.
             </span>
           </div>
-        </div>
+        </form>
       </section>
 
       {/* Workspace Highlights */}

@@ -13,6 +13,7 @@ import { PageHeader } from '../../components/common/PageHeader';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { FileUploader, SelectedUploadFile } from '../../components/documents/FileUploader';
 import { useApp } from '../../contexts/AppContext';
+import { ragApi } from '../../services/rag.api';
 import { DOCUMENT_CATEGORIES } from '../../mocks/documents.mock';
 import { DocumentCategory, HRDocument, ProcessingStepStatus } from '../../types';
 
@@ -94,6 +95,49 @@ export const UploadDocumentPage: React.FC = () => {
 
     setIsSimulating(true);
     setUploadProgress(15);
+
+    if (!saveAsDraftOnly) {
+      try {
+        const response = await ragApi.uploadDocument(selectedFile.file, {
+          name: values.name.trim(),
+          version: values.version.trim(),
+          category: values.category,
+          accessScope: values.accessScope,
+        });
+        const nowIso = new Date().toISOString();
+        const backendDocument: HRDocument = {
+          id: response.document.id,
+          name: values.name.trim(),
+          fileName: selectedFile.name,
+          fileType: selectedFile.extension,
+          fileSize: selectedFile.sizeLabel,
+          description: values.description.trim(),
+          category: values.category as DocumentCategory,
+          version: values.version.trim(),
+          uploadedBy: currentUser.name,
+          uploadedDate: nowIso.slice(0, 10),
+          effectiveDate: values.effectiveDate,
+          expiryDate: values.expiryDate || undefined,
+          accessScope: values.accessScope,
+          tags: (values.tags || '').split(',').map((tag) => tag.trim()).filter(Boolean),
+          status: 'PENDING_APPROVAL',
+          processing: { textExtraction: 'Completed', chunking: 'Completed', embedding: 'Completed', vectorIndexing: 'Completed', chunksCount: 0, lastUpdated: nowIso },
+          versions: [{ version: values.version.trim(), uploadedBy: currentUser.name, uploadedDate: nowIso.slice(0, 10), notes: 'Indexed by background worker; awaiting HR approval', status: 'PENDING_APPROVAL' }],
+          approvalHistory: [{ id: `ap-${Date.now()}`, actor: currentUser.name, action: 'Submitted', timestamp: nowIso, comment: 'Document uploaded to the RAG ingestion queue.' }],
+          samplePages: [],
+        };
+        addDocument(backendDocument);
+        setUploadProgress(100);
+        setPipelineState({ textExtraction: 'Completed', chunking: 'Completed', embedding: 'Completed', vectorIndexing: 'Completed' });
+        setCreatedDocId(response.document.id);
+        pushToast('Document queued for background indexing and approval', 'success');
+      } catch (error) {
+        pushToast(error instanceof Error ? error.message : 'Document upload failed', 'error');
+      } finally {
+        setIsSimulating(false);
+      }
+      return;
+    }
 
     if (!saveAsDraftOnly) {
       setPipelineState({

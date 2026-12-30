@@ -47,6 +47,9 @@ const UploadDocumentPage = lazy(() =>
 const AdminUsersPage = lazy(() =>
   import('../pages/admin/Users').then((m) => ({ default: m.AdminUsersPage }))
 );
+const AdminTeamsPage = lazy(() =>
+  import('../pages/admin/Teams').then((m) => ({ default: m.AdminTeamsPage }))
+);
 const AIAssistantPage = lazy(() =>
   import('../pages/employee/Assistant').then((m) => ({ default: m.AIAssistantPage }))
 );
@@ -83,6 +86,15 @@ const AdminRouteGuard: React.FC<{ children: React.ReactNode }> = ({ children }) 
   if (!isAdminAccount || currentRole === 'employee') {
     return <Navigate to="/employee/dashboard" replace />;
   }
+  return <>{children}</>;
+};
+
+const PermissionRoute: React.FC<{ permission: string; children: React.ReactNode }> = ({ permission, children }) => {
+  const { authReady, isAuthenticated, isAdminAccount, hasPermission } = useApp();
+  if (!authReady) return <Loader fullScreen size="lg" label="Verifying sessionâ€¦" />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isAdminAccount) return <Navigate to="/employee/dashboard" replace />;
+  if (!hasPermission(permission)) return <Navigate to="/admin/dashboard" replace />;
   return <>{children}</>;
 };
 
@@ -134,11 +146,12 @@ export const AppRoutes: React.FC = () => {
           <Route path="queries" element={<AdminQueriesPage />} />
           <Route path="tickets" element={<AdminTicketsPage />} />
           <Route path="feedback" element={<AdminFeedbackPage />} />
-          <Route path="users" element={<AdminUsersPage />} />
-          <Route path="roles" element={<AdminRolesPage />} />
-          <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+          <Route path="users" element={<PermissionRoute permission="manage_users"><AdminUsersPage /></PermissionRoute>} />
+          <Route path="teams" element={<PermissionRoute permission="manage_teams"><AdminTeamsPage /></PermissionRoute>} />
+          <Route path="roles" element={<PermissionRoute permission="manage_roles"><AdminRolesPage /></PermissionRoute>} />
+          <Route path="audit-logs" element={<PermissionRoute permission="view_audit_logs"><AdminAuditLogsPage /></PermissionRoute>} />
+          <Route path="settings" element={<PermissionRoute permission="manage_roles"><AdminSettingsPage /></PermissionRoute>} />
           <Route path="ai-config" element={<AdminAIConfigurationPage />} />
-          <Route path="settings" element={<AdminSettingsPage />} />
         </Route>
 
         {/* Catch-all */}
